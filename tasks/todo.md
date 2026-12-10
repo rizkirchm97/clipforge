@@ -129,7 +129,7 @@
   - Files: `src-tauri/src/logging.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/settings.rs`, `src-tauri/Cargo.toml`
   - Dependencies: Task 5
 
-- [ ] **Task 11: CSP + capability minimal** · XS
+- [x] **Task 11: CSP + capability minimal** · XS
   - Acceptance:
     - [ ] CSP sesuai spec (perilaku #8); asset protocol aktif dengan scope kosong
     - [ ] Tidak ada pelanggaran CSP di konsol devtools saat app berjalan
@@ -149,6 +149,7 @@
   - Acceptance:
     - [ ] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
     - [ ] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
+    - [ ] Test: tidak ada pelanggaran CSP di konsol (event `securitypolicyviolation`) dan `fetch` ke host luar diblokir CSP
     - [ ] Test: jendela terbuka di `/login`; ukuran tidak bisa < 1280×720; tombol min/max/close berfungsi (Windows); bahasa yang dipilih bertahan setelah app di-restart
     - [ ] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
   - Verify: `bun run test:e2e` hijau di Windows

@@ -19,7 +19,7 @@
 		try {
 			const boot = await appBootstrap();
 			await initLocale(boot.locale);
-			await goto(`/${boot.route}`, { replaceState: true });
+			await goto(`/${boot.route}`, { replace: true });
 			ready = true;
 		} catch (err) {
 			useDetectedLocale();

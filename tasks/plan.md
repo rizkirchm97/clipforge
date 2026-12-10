@@ -70,7 +70,7 @@ flowchart TD
 
 ### Fase 4 — Operasional & rilis lokal (branch `feat/foundation-ops`)
 - [x] Task 10: Logging berotasi + crash report lokal
-- [ ] Task 11: CSP + capability minimal
+- [x] Task 11: CSP + capability minimal
 - [ ] Task 12: Ikon placeholder + `tauri build`
 - [ ] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)
 - [ ] Task 13: Workflow CI 3 OS + skrip `ci:local`

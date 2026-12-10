@@ -170,7 +170,7 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
 6. **Logging:** `tracing` ke file harian berotasi di direktori log OS, simpan 7 hari; level default `info`, bisa diubah via `CLIPFORGE_LOG`. Log **tidak boleh** memuat path file pengguna penuh, API key, token, atau isi transkrip.
 7. **Crash report:** panic hook selalu menulis laporan lokal (pesan panic, backtrace, versi app, OS) ke direktori log. Pengiriman ke `POST /crash` di license-server hanya bila `crashReportOptIn = true` (default **false**); laporan yang dikirim tidak memuat path file pengguna maupun isi media/transkrip.
 8. **Gagal start:** bila inisialisasi (DB, direktori data) gagal, jendela tetap dibuka; `app_bootstrap` mengembalikan `AppError` dan frontend menampilkan layar "Gagal memulai" berisi kode error, lokasi folder log, dan tombol buka folder log. Tidak ada `panic`/`expect` untuk kegagalan yang bisa terjadi di perangkat pengguna.
-9. **Keamanan Tauri:** CSP ketat (`default-src 'self'`; `media-src`/`img-src` hanya `self`, `asset:`, `http://asset.localhost`, `blob:`, `data:`; `connect-src` hanya `ipc:` dan `http://ipc.localhost`); capability `default.json` hanya memberi izin yang dipakai; asset protocol **scope kosong** di foundation (diisi `media-engine` per file yang diimpor).
+9. **Keamanan Tauri:** CSP ketat (`default-src 'self'`; `style-src 'self'` dengan pengecualian **hanya atribut** `style-src-attr 'unsafe-inline'` untuk route announcer internal SvelteKit (disetujui 2026-12-10); `object-src 'none'`, `form-action 'none'`; `media-src`/`img-src` hanya `self`, `asset:`, `http://asset.localhost`, `blob:`, `data:`; `connect-src` hanya `ipc:` dan `http://ipc.localhost`); capability `default.json` hanya memberi izin yang dipakai; asset protocol **scope kosong** di foundation (diisi `media-engine` per file yang diimpor).
 
 ## Testing Strategy
 | Level | Alat | Lokasi | Cakupan |
@@ -225,6 +225,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 14. **Test UI otomatis:** Playwright + `mockIPC` untuk frontend (3 OS) dan WebdriverIO + `tauri-driver` untuk E2E app asli (Windows & Linux). Dependensi dev ini disetujui 2026-12-10.
 15. **Buka folder log:** `tauri-plugin-opener` (disetujui 2026-12-10), dipakai ulang modul `export` untuk "Tampilkan di folder".
 16. **Drag & resize jendela:** diverifikasi manual di Checkpoint D (input sintetis tidak mencapai loop move/size OS).
+17. **CSP hanya ditegakkan di build, bukan `tauri dev`** (WebView memuat dev server langsung). Verifikasi CSP memakai build debug + WebView2 remote debugging (CDP); dicek ulang otomatis di E2E (Task 12b).
 
 ## Open Questions
 Tidak ada.
