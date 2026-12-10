@@ -226,6 +226,9 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 15. **Buka folder log:** `tauri-plugin-opener` (disetujui 2026-12-10), dipakai ulang modul `export` untuk "Tampilkan di folder".
 16. **Drag & resize jendela:** diverifikasi manual di Checkpoint D (input sintetis tidak mencapai loop move/size OS).
 17. **CSP hanya ditegakkan di build, bukan `tauri dev`** (WebView memuat dev server langsung). Verifikasi CSP memakai build debug + WebView2 remote debugging (CDP); dicek ulang otomatis di E2E (Task 12b).
+18. **E2E tanpa `@wdio/tauri-service`** (dicoba 2026-12-10): service 1.5.1 hanya untuk WebdriverIO 9 dan tanpa plugin di dalam app terus mengulang perintah sampai klik macet. Dipakai rangkaian manual: WebdriverIO 10 + `tauri-driver`, msedgedriver yang cocok dengan WebView2 diunduh otomatis lewat `edgedriver` (MIT).
+19. **`CLIPFORGE_DATA_DIR` hanya di build debug:** E2E mengarahkan data & log ke folder sementara (Windows mengambil folder data dari API sistem, bukan env). Build rilis tidak bisa dialihkan.
+20. **Allowlist lisensi npm** ditambah `Zlib` dan `PSF-2.0` (permisif); `@promptbook/utils` (CC-BY-4.0, dependensi WebdriverIO, tidak ikut ke app) dikecualikan.
 
 ## Open Questions
 Tidak ada.

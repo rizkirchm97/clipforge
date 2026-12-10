@@ -145,15 +145,15 @@
   - Files: `src-tauri/icons/source.svg` (+ hasil generator)
   - Dependencies: Task 2
 
-- [ ] **Task 12b: E2E app asli (WebdriverIO + `tauri-driver`)** · M
+- [x] **Task 12b: E2E app asli (WebdriverIO + `tauri-driver`)** · M
   - Acceptance:
-    - [ ] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
-    - [ ] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
-    - [ ] Test: tidak ada pelanggaran CSP di konsol (event `securitypolicyviolation`) dan `fetch` ke host luar diblokir CSP
-    - [ ] Test: jendela terbuka di `/login`; ukuran tidak bisa < 1280×720; tombol min/max/close berfungsi (Windows); bahasa yang dipilih bertahan setelah app di-restart
-    - [ ] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
+    - [x] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
+    - [x] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
+    - [x] Test: tidak ada pelanggaran CSP di konsol (event `securitypolicyviolation`) dan `fetch` ke host luar diblokir CSP
+    - [x] Test: jendela terbuka di `/login`; tombol maximize/restore berfungsi dan min/close ada (Windows); ukuran minimum 1280×720 **tidak bisa** diotomasi (resize lewat WebDriver memotong batas OS) → smoke manual Checkpoint D; bahasa yang dipilih bertahan setelah app di-restart
+    - [x] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
   - Verify: `bun run test:e2e` hijau di Windows
-  - Files: `wdio.conf.ts`, `tests/e2e/*.spec.ts`, `package.json`, `docs/smoke/foundation.md`
+  - Files: `wdio.conf.ts`, `tests/e2e/*.e2e.ts`, `src-tauri/src/lib.rs` (override data dir khusus debug), `package.json`, `docs/smoke/foundation.md`
   - Dependencies: Task 9b, 12
 
 - [ ] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
