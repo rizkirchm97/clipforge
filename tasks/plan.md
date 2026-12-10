@@ -49,7 +49,7 @@ flowchart TD
 ### Fase 2 — Konvensi inti (branch `feat/foundation-core`)
 - [x] Task 4: `AppError` + lint workspace
 - [x] Task 5: SQLite + migrasi + settings
-- [ ] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
+- [x] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
 
 ### Checkpoint B — Konvensi inti
 - [ ] Semua test Rust & vitest hijau; app membuka rute `login` dari hasil bootstrap

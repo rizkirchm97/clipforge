@@ -15,6 +15,9 @@ pub enum AppError {
     Migration(#[from] rusqlite_migration::Error),
     #[error("invalid setting value: {0}")]
     InvalidSetting(String),
+    /// Startup failed earlier; replays the original error's code and message.
+    #[error("{message}")]
+    Startup { code: &'static str, message: String },
 }
 
 impl AppError {
@@ -24,6 +27,7 @@ impl AppError {
             Self::Db(_) => "db",
             Self::Migration(_) => "db_migration",
             Self::InvalidSetting(_) => "invalid_setting",
+            Self::Startup { code, .. } => code,
         }
     }
 }

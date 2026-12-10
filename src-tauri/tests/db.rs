@@ -1,24 +1,7 @@
-use std::path::PathBuf;
+mod common;
 
 use clipforge_lib::{AppError, db, settings};
-
-/// Unique temp dir per test (WAL needs a real file; in-memory DBs cannot use it).
-struct TempDir(PathBuf);
-
-impl TempDir {
-    fn new(name: &str) -> Self {
-        let dir =
-            std::env::temp_dir().join(format!("clipforge-test-{}-{name}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        Self(dir)
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
+use common::TempDir;
 
 #[test]
 fn fresh_db_creates_parent_dir_and_reaches_latest_schema_with_wal() {

@@ -55,7 +55,7 @@
   - Files: `src-tauri/src/db.rs`, `src-tauri/src/settings.rs`, `src-tauri/src/state.rs`, `src-tauri/tests/db.rs`, `src-tauri/Cargo.toml`
   - Dependencies: Task 4
 
-- [ ] **Task 6: `app_bootstrap` + wrapper IPC + rute placeholder** · M
+- [x] **Task 6: `app_bootstrap` + wrapper IPC + rute placeholder** · M
   - Acceptance:
     - [ ] Command `app_bootstrap` → `{ locale: string | null, crashReportOptIn, route: "login" }` (camelCase)
     - [ ] `src/lib/ipc.ts`: `invoke` bertipe yang melempar `AppError { code, message }`; fungsi `errorMessageKey(code)` → `error_<code>` dengan fallback `error_unknown`

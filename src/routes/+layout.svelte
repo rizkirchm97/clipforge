@@ -1,8 +1,29 @@
 <script lang="ts">
 	import '../app.css';
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { appBootstrap, toAppError, type AppError } from '#lib/ipc.js';
+	import StartupFailure from '#lib/components/StartupFailure.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	let ready = $state(false);
+	let failure = $state<AppError | null>(null);
+
+	onMount(async () => {
+		try {
+			const boot = await appBootstrap();
+			await goto(`/${boot.route}`, { replaceState: true });
+			ready = true;
+		} catch (err) {
+			failure = toAppError(err);
+		}
+	});
 </script>
 
-{@render children()}
+{#if failure}
+	<StartupFailure error={failure} />
+{:else if ready}
+	{@render children()}
+{/if}
