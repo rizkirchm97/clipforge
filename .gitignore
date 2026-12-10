@@ -24,3 +24,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*

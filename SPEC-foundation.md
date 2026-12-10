@@ -24,12 +24,14 @@ Menyediakan kerangka aplikasi desktop ClipForge yang **bisa dijalankan, dibangun
 | i18n | `@inlang/paraglide-js` (kompilasi, tanpa runtime berat) | 3.5.1 | MIT |
 | Font (self-host, tanpa CDN) | `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono` | 5.3.1 | OFL-1.1 |
 | IPC frontend | `@tauri-apps/api`, `@tauri-apps/cli` | 2.13.0 | MIT/Apache-2.0 |
-| Test & cek | `vitest`, `svelte-check`, `typescript` | 5.1.2 / 4.7.9 / 7.0.2 | MIT / Apache-2.0 |
+| Test & cek | `vitest`, `svelte-check`, `typescript` | 5.1.2 / 4.7.9 / **6.0.x** | MIT / Apache-2.0 |
 | Kepatuhan lisensi | `cargo-deny` (Rust), `license-checker-rseidelsohn` (npm) | 0.22 / 5.0.1 | MIT/Apache / BSD-3 |
 
 MSRV Rust: **1.92** (tauri 2.13). Naikkan bila modul berikutnya menambah crate dengan MSRV lebih tinggi (mis. sysinfo 0.40 → 1.95).
 
 > SvelteKit sudah major v3 dan Paraglide v3: konfigurasi SPA (`adapter-static` + fallback, `ssr = false`) dan setup Paraglide **wajib dicek ke dokumentasi resmi** saat implementasi, bukan dari ingatan.
+>
+> **Temuan scaffold (Task 2, 2026-12-10):** template resmi `sv` 1.9 memakai **TypeScript 6** (belum 7) — diikuti. SvelteKit 3 tidak lagi memakai `svelte.config.js`; konfigurasi (adapter, compilerOptions) ada di plugin `sveltekit()` dalam `vite.config.ts`. Alias `$lib` diganti package imports **`#lib`**. Vite harus mengabaikan `target/` dan `src-tauri/` (EBUSY saat cargo menulis).
 
 ## Commands
 ```bash
@@ -54,7 +56,8 @@ clipforge/
 ├── docs/ideas/                 → hasil idea-refine
 ├── Cargo.toml                  → workspace (members: src-tauri; modul lain menambah crates/*)
 ├── deny.toml                   → whitelist lisensi + pengecualian MPL-2.0 per-crate (dependensi inti Tauri)
-├── package.json, bun.lock, svelte.config.js, vite.config.ts, tsconfig.json
+├── package.json, bun.lock, vite.config.ts (konfigurasi SvelteKit 3), tsconfig.json, prettier.config.js
+├── scripts/lint-css.ts         → gagal bila ada backdrop-filter di src/
 ├── project.inlang/, messages/{id,en}.json   → sumber teks i18n
 ├── src/                        → SvelteKit SPA
 │   ├── app.html
@@ -130,7 +133,7 @@ pub async fn set_locale(state: tauri::State<'_, AppState>, locale: String) -> Re
 **Svelte 5 — runes, token, i18n:**
 ```svelte
 <script lang="ts">
-  import { m } from '$lib/paraglide/messages';
+  import { m } from '#lib/paraglide/messages';
   let { score }: { score: number } = $props();
   const tone = $derived(score >= 80 ? 'text-status-gpu' : score >= 60 ? 'text-status-cpu' : 'text-muted');
 </script>
