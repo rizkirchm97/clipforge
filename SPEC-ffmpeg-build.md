@@ -173,3 +173,5 @@ src-tauri/capabilities/default.json   # TIDAK diubah: frontend tidak boleh menja
 2. **Klausul AVC "personal use … does not receive remuneration"** berlaku untuk semua encoder H.264 (termasuk GPU/OS), bukan khusus OpenH264 → masuk agenda review hukum paten codec di modul `release`.
 3. **Linux:** `libva2` dideklarasikan sebagai dependensi paket `.deb`/`.rpm`; AppImage memeriksa dan memberi pesan jelas (modul `release`).
 4. **Font caption** diputuskan di modul `captions`; modul ini memakai satu font uji OFL.
+5. **Repo aplikasi `rizkirchm97/clipforge` (private) dibuat sebagai task pertama plan ini**, beserta proteksi `main` dan CI bertingkat hemat kuota (SPEC.md); create/push tetap dikonfirmasi tepat sebelum dijalankan.
+6. **Repo publik `clipforge-ffmpeg` berbahasa Inggris** (README, komentar skrip, pesan commit); `LICENSE` BSD-2-Clause atas nama **"ClipForge contributors"**.
