@@ -26,10 +26,15 @@ flowchart TD
     T6 --> T8[8 i18n]
     T6 --> T9[9 Title bar + jendela]
     T7 --> T9
+    T8 --> T9b[9b Test UI Playwright]
+    T9 --> T9b
     T5 --> T10[10 Logging + crash lokal]
     T9 --> T11[11 CSP + capability]
     T2 --> T12[12 Ikon placeholder + build]
+    T9b --> T12b[12b E2E tauri-driver]
+    T12 --> T12b
     T11 --> T13[13 CI workflow + ci:local]
+    T12b --> T13
     T12 --> T13
     T8 --> T13
     T10 --> T13
@@ -47,25 +52,27 @@ flowchart TD
 - [x] `bun run tauri dev` membuka jendela; `cargo deny` & `lint:licenses` lolos; review bersama sebelum lanjut
 
 ### Fase 2 — Konvensi inti (branch `feat/foundation-core`)
-- [ ] Task 4: `AppError` + lint workspace
-- [ ] Task 5: SQLite + migrasi + settings
-- [ ] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
+- [x] Task 4: `AppError` + lint workspace
+- [x] Task 5: SQLite + migrasi + settings
+- [x] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
 
 ### Checkpoint B — Konvensi inti
-- [ ] Semua test Rust & vitest hijau; app membuka rute `login` dari hasil bootstrap
+- [x] Semua test Rust & vitest hijau; app membuka rute `login` dari hasil bootstrap
 
 ### Fase 3 — Tampilan & bahasa (branch `feat/foundation-ui`)
 - [ ] Task 7: Design token + font + tanpa kilatan putih
 - [ ] Task 8: i18n ID/EN (Paraglide)
 - [ ] Task 9: Title bar custom + aturan jendela
+- [ ] Task 9b: Test UI Playwright + `mockIPC` (screenshot untuk review visual)
 
 ### Checkpoint C — Visual (Windows)
-- [ ] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama
+- [ ] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
 
 ### Fase 4 — Operasional & rilis lokal (branch `feat/foundation-ops`)
 - [ ] Task 10: Logging berotasi + crash report lokal
 - [ ] Task 11: CSP + capability minimal
 - [ ] Task 12: Ikon placeholder + `tauri build`
+- [ ] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)
 - [ ] Task 13: Workflow CI 3 OS + skrip `ci:local`
 - [ ] Task 14: Checklist smoke + verifikasi seluruh success criteria
 

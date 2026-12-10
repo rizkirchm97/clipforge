@@ -25,6 +25,7 @@ Menyediakan kerangka aplikasi desktop ClipForge yang **bisa dijalankan, dibangun
 | Font (self-host, tanpa CDN) | `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono` | 5.3.1 | OFL-1.1 |
 | IPC frontend | `@tauri-apps/api`, `@tauri-apps/cli` | 2.13.0 | MIT/Apache-2.0 |
 | Test & cek | `vitest`, `svelte-check`, `typescript` | 5.1.2 / 4.7.9 / **6.0.x** | MIT / Apache-2.0 |
+| Test UI (dev) | `@playwright/test` (frontend + `mockIPC`), `webdriverio` + `@wdio/*` + `tauri-driver` (E2E app asli) | 1.65.2 / 10.2.0 / 2.2.0 | Apache-2.0 / MIT / Apache-2.0 OR MIT |
 | Kepatuhan lisensi | `cargo-deny` (Rust), `license-checker-rseidelsohn` (npm) | 0.22 / 5.0.1 | MIT/Apache / BSD-3 |
 
 MSRV Rust: **1.92** (tauri 2.13). Naikkan bila modul berikutnya menambah crate dengan MSRV lebih tinggi (mis. sysinfo 0.40 → 1.95).
@@ -156,7 +157,8 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
 2. **Jendela:** ukuran awal 1440×900, **minimum 1280×720** (320 + 352 + stage ≥ 400 + margin), latar `canvas` sejak frame pertama (tanpa kilatan putih). **Hanya tema gelap** — tidak ada toggle tema.
 3. **Title bar custom** yang menyatu dengan top bar 48px (komponen `TitleBar.svelte` dipakai di semua rute):
    - macOS: `titleBarStyle: "Overlay"` + judul tersembunyi; traffic lights native tetap ada, konten diberi padding kiri agar tidak tertutup.
-   - Windows & Linux: `decorations: false`; tombol minimize / maximize-restore / close sendiri (ikon Lucide, area klik ≥ 44×32 px, close hover `danger`).
+   - Windows: `decorations: false` (via `tauri.windows.conf.json`); tombol minimize / maximize-restore / close sendiri (ikon Lucide, area klik ≥ 44×32 px, close hover `danger`).
+   - Linux: dekorasi native OS; top bar 48px tanpa tombol jendela sendiri.
    - Area kosong top bar = `data-tauri-drag-region`; double-click = maximize/restore.
    - Capability hanya menambah izin window yang dipakai (`start-dragging`, `minimize`, `toggle-maximize`, `close`, `is-maximized`).
    - Diterima: Snap Layouts Windows 11 (hover tombol maximize) tidak muncul dengan tombol custom; snap via drag ke tepi layar & `Win+Arrow` tetap berfungsi.
@@ -173,10 +175,12 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
 | Unit Rust | `cargo test` | `#[cfg(test)]` di file yang sama | Serialisasi `AppError` (`code`/`message`), set/get setting, penyusunan & sanitasi crash report |
 | Integrasi Rust | `cargo test` | `src-tauri/tests/` | Migrasi pada DB baru dan DB versi lama (idempoten), WAL aktif |
 | Unit TS | `vitest` | `src/**/*.test.ts` | Wrapper `ipc.ts` memetakan error `{code,message}` ke key i18n; deteksi locale dari `navigator.languages`; token `app.css` identik dengan Design System |
+| UI frontend | Playwright | `tests/ui/*.spec.ts` | Frontend di Chromium via `vite preview`, backend dipalsukan `mockIPC` (`@tauri-apps/api/mocks`): rute bootstrap, layar gagal-start, ganti bahasa, token/font terpakai, screenshot regression per OS |
+| E2E app asli | WebdriverIO + `tauri-driver` | `tests/e2e/*.spec.ts` | Build debug asli di **Windows & Linux** (macOS tidak didukung WebDriver): jendela terbuka di `/login`, ukuran minimum, tombol jendela (Windows), bahasa bertahan setelah restart |
 | Tipe | `svelte-check` | — | Nol error & nol warning |
-| Smoke manual | checklist | `docs/smoke/foundation.md` | Jalankan `tauri dev` di 3 OS: jendela bertema, ganti bahasa, restart mempertahankan bahasa |
+| Smoke manual | checklist | `docs/smoke/foundation.md` | Sisa yang tidak bisa diotomasi: drag jendela dengan mouse, traffic lights macOS, penilaian estetika |
 
-Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (cabang, parser, migrasi) punya test. E2E otomatis ditunda — Tauri WebDriver tidak mendukung macOS.
+Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (cabang, parser, migrasi) punya test. Penilaian estetika tetap oleh manusia di checkpoint visual, memakai screenshot yang dihasilkan test UI. Baseline screenshot dibuat per OS (rendering font berbeda).
 
 ## Repo & Git Workflow
 - **Hosting:** GitHub private, **dibuat nanti**. Untuk sekarang repo git **lokal saja**; workflow CI ditulis di `.github/workflows/ci.yml` dan mulai berjalan setelah remote ditambahkan. Sampai saat itu, semua pemeriksaan CI dijalankan lokal sebelum merge.
@@ -193,7 +197,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 ## Success Criteria
 - [ ] `bun run tauri dev` membuka jendela bertema Pro-Studio Dark di Windows, macOS, dan Linux; rute awal `login` tampil tanpa kilatan putih.
 - [ ] Jendela tidak bisa diperkecil di bawah 1280×720.
-- [ ] Title bar custom berfungsi di 3 OS: drag memindahkan jendela, double-click maximize/restore, tombol min/max/close (Win/Linux) dan traffic lights (macOS) bekerja, tidak ada title bar native yang tampil.
+- [ ] Title bar custom berfungsi di Windows dan macOS: drag memindahkan jendela, double-click maximize/restore, tombol min/max/close (Windows) dan traffic lights (macOS) bekerja, tidak ada title bar native yang tampil. Linux memakai dekorasi native (resize/snap/tema GTK dari OS), top bar 48px tetap tampil di bawahnya tanpa tombol jendela sendiri.
 - [ ] Ganti bahasa ID↔EN mengubah semua teks placeholder seketika dan bertahan setelah restart.
 - [ ] `clipforge.db` dibuat di app-data dengan WAL aktif; menjalankan app dua kali tidak mengubah versi skema (test integrasi hijau).
 - [ ] Command yang gagal sampai di frontend sebagai `{code, message}` dan ditampilkan lewat teks i18n `error_<code>` (test vitest hijau).
@@ -214,6 +218,8 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 10. **Lokasi data:** local app-data (bukan roaming).
 11. **Gagal start:** layar error di jendela app, tanpa dependensi baru.
 12. **Merge:** `--no-ff` di setiap checkpoint.
+13. **Title bar Linux native:** `decorations: false` di Linux sering menghilangkan tepi resize dan bayangan (GNOME Wayland); Linux tetap memakai dekorasi OS, custom hanya Windows + macOS.
+14. **Test UI otomatis:** Playwright + `mockIPC` untuk frontend (3 OS) dan WebdriverIO + `tauri-driver` untuk E2E app asli (Windows & Linux). Dependensi dev ini disetujui 2026-12-10.
 
 ## Open Questions
 Tidak ada.

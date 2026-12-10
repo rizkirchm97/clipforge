@@ -37,7 +37,7 @@
 
 ## Fase 2 — Konvensi inti (`feat/foundation-core`)
 
-- [ ] **Task 4: `AppError` + lint workspace** · S
+- [x] **Task 4: `AppError` + lint workspace** · S
   - Acceptance:
     - [ ] `[workspace.lints.clippy]` `unwrap_used = "deny"`, `expect_used = "warn"`; `src-tauri` mewarisi `[lints] workspace = true`
     - [ ] `AppError` (thiserror) dengan `code()` stabil dan `Serialize` → `{code, message}`
@@ -46,16 +46,16 @@
   - Files: `Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/src/error.rs`, `src-tauri/src/lib.rs`
   - Dependencies: Task 3
 
-- [ ] **Task 5: SQLite + migrasi + settings** · M
+- [x] **Task 5: SQLite + migrasi + settings** · M
   - Acceptance:
-    - [ ] `clipforge.db` di direktori **local** app-data (`app_local_data_dir`); `journal_mode=WAL`, `foreign_keys=ON`; migrasi `rusqlite_migration` dijalankan saat startup
+    - [ ] `clipforge.db` di direktori **local** app-data (`app_local_data_dir`); `journal_mode=WAL`, `foreign_keys=ON`; migrasi `rusqlite_migration` dijalankan di `db::open` (pemanggilan saat startup dipasang di Task 6 bersama penanganan gagal-start)
     - [ ] Migrasi 1 membuat `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`; `settings::get/set` bertipe
     - [ ] Test integrasi: DB baru → versi skema 1; menjalankan migrasi dua kali tidak mengubah versi; WAL aktif; set/get round-trip
   - Verify: `cargo test -p clipforge --test db`
   - Files: `src-tauri/src/db.rs`, `src-tauri/src/settings.rs`, `src-tauri/src/state.rs`, `src-tauri/tests/db.rs`, `src-tauri/Cargo.toml`
   - Dependencies: Task 4
 
-- [ ] **Task 6: `app_bootstrap` + wrapper IPC + rute placeholder** · M
+- [x] **Task 6: `app_bootstrap` + wrapper IPC + rute placeholder** · M
   - Acceptance:
     - [ ] Command `app_bootstrap` → `{ locale: string | null, crashReportOptIn, route: "login" }` (camelCase)
     - [ ] `src/lib/ipc.ts`: `invoke` bertipe yang melempar `AppError { code, message }`; fungsi `errorMessageKey(code)` → `error_<code>` dengan fallback `error_unknown`
@@ -67,8 +67,8 @@
   - Dependencies: Task 5
 
 ### ✅ Checkpoint B — Konvensi inti
-- [ ] `cargo test --workspace`, `cargo clippy … -D warnings`, `bun run test`, `bun run check` hijau
-- [ ] App membuka `/login` dari hasil bootstrap; merge `feat/foundation-core` → `main`
+- [x] `cargo test --workspace`, `cargo clippy … -D warnings`, `bun run test`, `bun run check` hijau
+- [x] App membuka `/login` dari hasil bootstrap; merge `feat/foundation-core` → `main`
 
 ## Fase 3 — Tampilan & bahasa (`feat/foundation-ui`)
 
@@ -94,15 +94,26 @@
 
 - [ ] **Task 9: Title bar custom + aturan jendela** · M
   - Acceptance:
-    - [ ] Jendela 1440×900, minimum 1280×720; Windows/Linux `decorations: false`; macOS via `tauri.macos.conf.json` `titleBarStyle: "Overlay"` + judul tersembunyi
-    - [ ] `TitleBar.svelte` 48 px di layout: area drag, double-click maximize/restore, tombol min/max-restore/close (Win/Linux, ≥ 44×32 px, `aria-label` i18n, close hover `danger`), padding kiri untuk traffic lights (macOS)
+    - [ ] Jendela 1440×900, minimum 1280×720; Windows `decorations: false` (via `tauri.windows.conf.json`), Linux dekorasi native; macOS via `tauri.macos.conf.json` `titleBarStyle: "Overlay"` + judul tersembunyi
+    - [ ] `TitleBar.svelte` 48 px di layout: area drag, double-click maximize/restore, tombol min/max-restore/close (hanya Windows, ≥ 44×32 px, `aria-label` i18n, close hover `danger`), padding kiri untuk traffic lights (macOS)
     - [ ] Capability hanya `start-dragging`, `minimize`, `toggle-maximize`, `close`, `is-maximized` (+ yang dibutuhkan IPC app)
   - Verify: `bun run check` · manual (Windows): drag, double-click, tiga tombol, resize dari tepi, tidak bisa < 1280×720, tidak ada title bar native
   - Files: `src/lib/components/TitleBar.svelte`, `src/routes/+layout.svelte`, `src-tauri/tauri.conf.json`, `src-tauri/tauri.macos.conf.json`, `src-tauri/capabilities/default.json`
   - Dependencies: Task 7
 
+- [ ] **Task 9b: Test UI Playwright + `mockIPC`** · S
+  - Acceptance:
+    - [ ] `@playwright/test` (dev) + `playwright.config.ts`: `webServer` = `vite build && vite preview`, Chromium saja (WebView2 & WebKitGTK diuji di E2E)
+    - [ ] Mock IPC lewat `@tauri-apps/api/mocks` diinjeksi sebelum app jalan (`addInitScript`); tanpa mengubah kode produksi
+    - [ ] Test: bootstrap → `/login`; bootstrap error → layar "Gagal memulai" dengan kode error; ganti bahasa ID↔EN mengubah teks & memanggil `set_locale`; latar `canvas` + font Plus Jakarta Sans terpakai
+    - [ ] Screenshot regression (`toHaveScreenshot`) untuk login, gagal-start, title bar; baseline per OS di-commit
+    - [ ] Script `bun run test:ui`; lisensi tetap lolos `lint:licenses`
+  - Verify: `bun run test:ui` hijau; screenshot dilampirkan untuk Checkpoint C
+  - Files: `playwright.config.ts`, `tests/ui/*.spec.ts`, `tests/ui/mock-ipc.ts`, `package.json`
+  - Dependencies: Task 8, 9
+
 ### ✅ Checkpoint C — Visual (Windows)
-- [ ] Review visual bersama: tema, tipografi, title bar, ganti bahasa
+- [ ] Review visual bersama dari screenshot test UI: tema, tipografi, title bar, ganti bahasa
 - [ ] Merge `feat/foundation-ui` → `main`
 
 ## Fase 4 — Operasional & rilis lokal (`feat/foundation-ops`)
@@ -133,13 +144,23 @@
   - Files: `src-tauri/icons/source.svg` (+ hasil generator)
   - Dependencies: Task 2
 
+- [ ] **Task 12b: E2E app asli (WebdriverIO + `tauri-driver`)** · M
+  - Acceptance:
+    - [ ] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
+    - [ ] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
+    - [ ] Test: jendela terbuka di `/login`; ukuran tidak bisa < 1280×720; tombol min/max/close berfungsi (Windows); bahasa yang dipilih bertahan setelah app di-restart
+    - [ ] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
+  - Verify: `bun run test:e2e` hijau di Windows
+  - Files: `wdio.conf.ts`, `tests/e2e/*.spec.ts`, `package.json`, `docs/smoke/foundation.md`
+  - Dependencies: Task 9b, 12
+
 - [ ] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
   - Acceptance:
-    - [ ] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `tauri build --no-bundle`
+    - [ ] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `test:ui`, `tauri build --no-bundle`, `test:e2e` (Windows & Linux)
     - [ ] `bun run ci:local` menjalankan rangkaian yang sama secara lokal dan gagal di langkah pertama yang gagal
   - Verify: `bun run ci:local` hijau di Windows; YAML valid (`actionlint` bila tersedia)
   - Files: `.github/workflows/ci.yml`, `package.json`
-  - Dependencies: Task 8, 10, 11, 12
+  - Dependencies: Task 8, 10, 11, 12, 12b
 
 - [ ] **Task 14: Checklist smoke + verifikasi akhir** · XS
   - Acceptance:
