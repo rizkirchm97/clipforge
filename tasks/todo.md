@@ -72,7 +72,7 @@
 
 ## Fase 3 — Tampilan & bahasa (`feat/foundation-ui`)
 
-- [ ] **Task 7: Design token + font + tanpa kilatan putih** · S
+- [x] **Task 7: Design token + font + tanpa kilatan putih** · S
   - Acceptance:
     - [ ] `src/app.css` berisi seluruh token `docs/DESIGN-SYSTEM.md §2` (warna, font, tipografi, radius, gerak, layout) dalam `@theme`; font Plus Jakarta Sans & JetBrains Mono dari `@fontsource-variable` (tanpa CDN)
     - [ ] Vitest: nilai warna di `app.css` identik dengan blok warna di `DESIGN-SYSTEM.md`

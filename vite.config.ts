@@ -34,6 +34,8 @@ export default defineConfig({
 				test: {
 					name: 'server',
 					environment: 'node',
+					// tokens.test.ts reads app.css?raw; with CSS disabled Vitest returns an empty string
+					css: true,
 					include: ['src/**/*.{test,spec}.{js,ts}'],
 					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
 				}

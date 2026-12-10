@@ -15,7 +15,8 @@
 				"label": "main",
 				"title": "ClipForge",
 				"width": 1440,
-				"height": 900
+				"height": 900,
+				"backgroundColor": "#09090b"
 			}
 		],
 		"security": {
