@@ -24,12 +24,14 @@ Menyediakan kerangka aplikasi desktop ClipForge yang **bisa dijalankan, dibangun
 | i18n | `@inlang/paraglide-js` (kompilasi, tanpa runtime berat) | 3.5.1 | MIT |
 | Font (self-host, tanpa CDN) | `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono` | 5.3.1 | OFL-1.1 |
 | IPC frontend | `@tauri-apps/api`, `@tauri-apps/cli` | 2.13.0 | MIT/Apache-2.0 |
-| Test & cek | `vitest`, `svelte-check`, `typescript` | 5.1.2 / 4.7.9 / 7.0.2 | MIT / Apache-2.0 |
+| Test & cek | `vitest`, `svelte-check`, `typescript` | 5.1.2 / 4.7.9 / **6.0.x** | MIT / Apache-2.0 |
 | Kepatuhan lisensi | `cargo-deny` (Rust), `license-checker-rseidelsohn` (npm) | 0.22 / 5.0.1 | MIT/Apache / BSD-3 |
 
 MSRV Rust: **1.92** (tauri 2.13). Naikkan bila modul berikutnya menambah crate dengan MSRV lebih tinggi (mis. sysinfo 0.40 → 1.95).
 
 > SvelteKit sudah major v3 dan Paraglide v3: konfigurasi SPA (`adapter-static` + fallback, `ssr = false`) dan setup Paraglide **wajib dicek ke dokumentasi resmi** saat implementasi, bukan dari ingatan.
+>
+> **Temuan scaffold (Task 2, 2026-12-10):** template resmi `sv` 1.9 memakai **TypeScript 6** (belum 7) — diikuti. SvelteKit 3 tidak lagi memakai `svelte.config.js`; konfigurasi (adapter, compilerOptions) ada di plugin `sveltekit()` dalam `vite.config.ts`. Alias `$lib` diganti package imports **`#lib`**. Vite harus mengabaikan `target/` dan `src-tauri/` (EBUSY saat cargo menulis).
 
 ## Commands
 ```bash
@@ -54,7 +56,8 @@ clipforge/
 ├── docs/ideas/                 → hasil idea-refine
 ├── Cargo.toml                  → workspace (members: src-tauri; modul lain menambah crates/*)
 ├── deny.toml                   → whitelist lisensi + pengecualian MPL-2.0 per-crate (dependensi inti Tauri)
-├── package.json, bun.lock, svelte.config.js, vite.config.ts, tsconfig.json
+├── package.json, bun.lock, vite.config.ts (konfigurasi SvelteKit 3), tsconfig.json, prettier.config.js
+├── scripts/lint-css.ts         → gagal bila ada backdrop-filter di src/
 ├── project.inlang/, messages/{id,en}.json   → sumber teks i18n
 ├── src/                        → SvelteKit SPA
 │   ├── app.html
@@ -130,7 +133,7 @@ pub async fn set_locale(state: tauri::State<'_, AppState>, locale: String) -> Re
 **Svelte 5 — runes, token, i18n:**
 ```svelte
 <script lang="ts">
-  import { m } from '$lib/paraglide/messages';
+  import { m } from '#lib/paraglide/messages';
   let { score }: { score: number } = $props();
   const tone = $derived(score >= 80 ? 'text-status-gpu' : score >= 60 ? 'text-status-cpu' : 'text-muted');
 </script>
@@ -157,11 +160,12 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
    - Area kosong top bar = `data-tauri-drag-region`; double-click = maximize/restore.
    - Capability hanya menambah izin window yang dipakai (`start-dragging`, `minimize`, `toggle-maximize`, `close`, `is-maximized`).
    - Diterima: Snap Layouts Windows 11 (hover tombol maximize) tidak muncul dengan tombol custom; snap via drag ke tepi layar & `Win+Arrow` tetap berfungsi.
-4. **Database:** `clipforge.db` di direktori app-data OS; `PRAGMA journal_mode=WAL`, `foreign_keys=ON`; migrasi via `rusqlite_migration` dijalankan saat startup, idempoten. Skema awal: tabel `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`. Tabel domain dibuat oleh modul pemiliknya.
+4. **Database:** `clipforge.db` di direktori **local** app-data OS (Tauri `app_local_data_dir`: Windows `%LOCALAPPDATA%\app.clipforge.desktop`) — juga lokasi file besar modul berikutnya (proxy, audio, model), agar tidak ikut profil roaming; `PRAGMA journal_mode=WAL`, `foreign_keys=ON`; migrasi via `rusqlite_migration` dijalankan saat startup, idempoten. Skema awal: tabel `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`. Tabel domain dibuat oleh modul pemiliknya.
 5. **i18n:** default mengikuti locale OS yang dibaca WebView lewat `navigator.languages` (`id*` → ID, selain itu EN; tanpa crate tambahan); pilihan pengguna disimpan di `settings` dan bertahan setelah restart.
 6. **Logging:** `tracing` ke file harian berotasi di direktori log OS, simpan 7 hari; level default `info`, bisa diubah via `CLIPFORGE_LOG`. Log **tidak boleh** memuat path file pengguna penuh, API key, token, atau isi transkrip.
 7. **Crash report:** panic hook selalu menulis laporan lokal (pesan panic, backtrace, versi app, OS) ke direktori log. Pengiriman ke `POST /crash` di license-server hanya bila `crashReportOptIn = true` (default **false**); laporan yang dikirim tidak memuat path file pengguna maupun isi media/transkrip.
-8. **Keamanan Tauri:** CSP ketat (`default-src 'self'`; `media-src`/`img-src` hanya `self`, `asset:`, `http://asset.localhost`, `blob:`, `data:`; `connect-src` hanya `ipc:` dan `http://ipc.localhost`); capability `default.json` hanya memberi izin yang dipakai; asset protocol **scope kosong** di foundation (diisi `media-engine` per file yang diimpor).
+8. **Gagal start:** bila inisialisasi (DB, direktori data) gagal, jendela tetap dibuka; `app_bootstrap` mengembalikan `AppError` dan frontend menampilkan layar "Gagal memulai" berisi kode error, lokasi folder log, dan tombol buka folder log. Tidak ada `panic`/`expect` untuk kegagalan yang bisa terjadi di perangkat pengguna.
+9. **Keamanan Tauri:** CSP ketat (`default-src 'self'`; `media-src`/`img-src` hanya `self`, `asset:`, `http://asset.localhost`, `blob:`, `data:`; `connect-src` hanya `ipc:` dan `http://ipc.localhost`); capability `default.json` hanya memberi izin yang dipakai; asset protocol **scope kosong** di foundation (diisi `media-engine` per file yang diimpor).
 
 ## Testing Strategy
 | Level | Alat | Lokasi | Cakupan |
@@ -178,6 +182,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 - **Hosting:** GitHub private, **dibuat nanti**. Untuk sekarang repo git **lokal saja**; workflow CI ditulis di `.github/workflows/ci.yml` dan mulai berjalan setelah remote ditambahkan. Sampai saat itu, semua pemeriksaan CI dijalankan lokal sebelum merge.
 - **Trunk-based:** branch fitur berumur pendek (`feat/<module-id>-<ringkas>`, `fix/...`) → PR ke `main`. `main` diproteksi: wajib lolos CI, tanpa push langsung, tanpa force-push.
 - **Commit:** Conventional Commits (`feat(foundation): ...`, `fix(media-engine): ...`) — scope = module id.
+- **Merge checkpoint:** `git merge --no-ff` branch fase ke `main` — commit per task tetap utuh untuk revert, merge commit menandai checkpoint.
 - **Rilis:** tag semver `vX.Y.Z` di `main`; CHANGELOG dibuat dari commit. Branch `release/X.Y` hanya bila perlu hotfix versi lama.
 
 ## Boundaries
@@ -206,6 +211,9 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 7. **Repo:** git lokal dulu; remote GitHub private & proteksi `main` diatur setelah repo dibuat.
 8. **Ikon aplikasi:** placeholder SVG sesuai token → `tauri icon`; aset final di modul `release`.
 9. **Microcopy:** tanpa kata ganti orang (lihat Design System §8).
+10. **Lokasi data:** local app-data (bukan roaming).
+11. **Gagal start:** layar error di jendela app, tanpa dependensi baru.
+12. **Merge:** `--no-ff` di setiap checkpoint.
 
 ## Open Questions
 Tidak ada.

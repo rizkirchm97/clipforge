@@ -13,7 +13,7 @@
   - Files: `.gitignore`, `.gitattributes`, `.editorconfig`
   - Dependencies: —
 
-- [ ] **Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela** · M (sebagian besar hasil generator)
+- [x] **Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela** · M (sebagian besar hasil generator)
   - Acceptance:
     - [ ] SvelteKit SPA (`adapter-static` + fallback, `ssr = false`) dikonfigurasi sesuai dokumentasi resmi SvelteKit 3; `bun run build` menghasilkan folder statis
     - [ ] Workspace Cargo root (`members = ["src-tauri"]`, `edition 2024`, `rust-version 1.92`); `identifier = app.clipforge.desktop`; `main.rs` tipis memanggil `clipforge_lib::run()`
@@ -22,7 +22,7 @@
   - Files: `package.json`, `svelte.config.js`, `vite.config.ts`, `Cargo.toml`, `src-tauri/{Cargo.toml,tauri.conf.json,src/main.rs,src/lib.rs}` (+ file generator)
   - Dependencies: Task 1
 
-- [ ] **Task 3: Kepatuhan lisensi otomatis** · S
+- [x] **Task 3: Kepatuhan lisensi otomatis** · S
   - Acceptance:
     - [ ] `deny.toml` dengan allowlist permisif + pengecualian MPL-2.0 per-crate untuk dependensi inti Tauri; `cargo deny check licenses` lolos
     - [ ] Skrip `lint:licenses` (`license-checker-rseidelsohn --onlyAllow … --excludePrivatePackages`) lolos; allowlist tercatat di `package.json`
@@ -32,8 +32,8 @@
   - Dependencies: Task 2
 
 ### ✅ Checkpoint A — Kerangka hidup
-- [ ] Jendela terbuka via `bun run tauri dev`; semua perintah Task 2–3 hijau
-- [ ] Merge `feat/foundation-scaffold` → `main`; review bersama sebelum Fase 2
+- [x] Jendela terbuka via `bun run tauri dev`; semua perintah Task 2–3 hijau
+- [x] Merge `feat/foundation-scaffold` → `main` (`--no-ff`); review bersama sebelum Fase 2
 
 ## Fase 2 — Konvensi inti (`feat/foundation-core`)
 
@@ -48,7 +48,7 @@
 
 - [ ] **Task 5: SQLite + migrasi + settings** · M
   - Acceptance:
-    - [ ] `clipforge.db` di direktori app-data; `journal_mode=WAL`, `foreign_keys=ON`; migrasi `rusqlite_migration` dijalankan saat startup
+    - [ ] `clipforge.db` di direktori **local** app-data (`app_local_data_dir`); `journal_mode=WAL`, `foreign_keys=ON`; migrasi `rusqlite_migration` dijalankan saat startup
     - [ ] Migrasi 1 membuat `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`; `settings::get/set` bertipe
     - [ ] Test integrasi: DB baru → versi skema 1; menjalankan migrasi dua kali tidak mengubah versi; WAL aktif; set/get round-trip
   - Verify: `cargo test -p clipforge --test db`
@@ -59,6 +59,7 @@
   - Acceptance:
     - [ ] Command `app_bootstrap` → `{ locale: string | null, crashReportOptIn, route: "login" }` (camelCase)
     - [ ] `src/lib/ipc.ts`: `invoke` bertipe yang melempar `AppError { code, message }`; fungsi `errorMessageKey(code)` → `error_<code>` dengan fallback `error_unknown`
+    - [ ] Kegagalan inisialisasi (DB/direktori) tidak membuat app panic: state menyimpan error, `app_bootstrap` mengembalikan `AppError`, frontend menampilkan layar "Gagal memulai" (kode error + lokasi log; tombol buka folder log menyusul di Task 10)
     - [ ] `+layout.svelte` memanggil bootstrap lalu mengarahkan ke `/login`; rute `login`, `onboarding`, `workspace` ada sebagai placeholder
     - [ ] Vitest: pemetaan error & fallback kode tak dikenal
   - Verify: `bun run test` · `bun run check` · manual: app terbuka di `/login`
