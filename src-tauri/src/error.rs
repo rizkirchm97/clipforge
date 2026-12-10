@@ -9,6 +9,10 @@ use serde::ser::SerializeStruct;
 pub enum AppError {
     #[error("file system error: {0}")]
     Io(#[from] std::io::Error),
+    #[error("database error: {0}")]
+    Db(#[from] rusqlite::Error),
+    #[error("database migration error: {0}")]
+    Migration(#[from] rusqlite_migration::Error),
     #[error("invalid setting value: {0}")]
     InvalidSetting(String),
 }
@@ -17,6 +21,8 @@ impl AppError {
     pub const fn code(&self) -> &'static str {
         match self {
             Self::Io(_) => "io",
+            Self::Db(_) => "db",
+            Self::Migration(_) => "db_migration",
             Self::InvalidSetting(_) => "invalid_setting",
         }
     }

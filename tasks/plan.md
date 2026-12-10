@@ -48,7 +48,7 @@ flowchart TD
 
 ### Fase 2 — Konvensi inti (branch `feat/foundation-core`)
 - [x] Task 4: `AppError` + lint workspace
-- [ ] Task 5: SQLite + migrasi + settings
+- [x] Task 5: SQLite + migrasi + settings
 - [ ] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
 
 ### Checkpoint B — Konvensi inti

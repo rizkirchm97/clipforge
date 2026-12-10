@@ -46,9 +46,9 @@
   - Files: `Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/src/error.rs`, `src-tauri/src/lib.rs`
   - Dependencies: Task 3
 
-- [ ] **Task 5: SQLite + migrasi + settings** · M
+- [x] **Task 5: SQLite + migrasi + settings** · M
   - Acceptance:
-    - [ ] `clipforge.db` di direktori **local** app-data (`app_local_data_dir`); `journal_mode=WAL`, `foreign_keys=ON`; migrasi `rusqlite_migration` dijalankan saat startup
+    - [ ] `clipforge.db` di direktori **local** app-data (`app_local_data_dir`); `journal_mode=WAL`, `foreign_keys=ON`; migrasi `rusqlite_migration` dijalankan di `db::open` (pemanggilan saat startup dipasang di Task 6 bersama penanganan gagal-start)
     - [ ] Migrasi 1 membuat `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`; `settings::get/set` bertipe
     - [ ] Test integrasi: DB baru → versi skema 1; menjalankan migrasi dua kali tidak mengubah versi; WAL aktif; set/get round-trip
   - Verify: `cargo test -p clipforge --test db`
