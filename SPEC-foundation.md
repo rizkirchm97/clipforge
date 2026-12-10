@@ -25,6 +25,7 @@ Menyediakan kerangka aplikasi desktop ClipForge yang **bisa dijalankan, dibangun
 | Font (self-host, tanpa CDN) | `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono` | 5.3.1 | OFL-1.1 |
 | IPC frontend | `@tauri-apps/api`, `@tauri-apps/cli` | 2.13.0 | MIT/Apache-2.0 |
 | Test & cek | `vitest`, `svelte-check`, `typescript` | 5.1.2 / 4.7.9 / **6.0.x** | MIT / Apache-2.0 |
+| Buka folder OS | `tauri-plugin-opener` + `@tauri-apps/plugin-opener` (capability dibatasi ke folder log/data app) | 2.7.3 | Apache-2.0 OR MIT |
 | Test UI (dev) | `@playwright/test` (frontend + `mockIPC`), `webdriverio` + `@wdio/*` + `tauri-driver` (E2E app asli) | 1.65.2 / 10.2.0 / 2.2.0 | Apache-2.0 / MIT / Apache-2.0 OR MIT |
 | Kepatuhan lisensi | `cargo-deny` (Rust), `license-checker-rseidelsohn` (npm) | 0.22 / 5.0.1 | MIT/Apache / BSD-3 |
 
@@ -222,6 +223,8 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 12. **Merge:** `--no-ff` di setiap checkpoint.
 13. **Title bar Linux native:** `decorations: false` di Linux sering menghilangkan tepi resize dan bayangan (GNOME Wayland); Linux tetap memakai dekorasi OS, custom hanya Windows + macOS.
 14. **Test UI otomatis:** Playwright + `mockIPC` untuk frontend (3 OS) dan WebdriverIO + `tauri-driver` untuk E2E app asli (Windows & Linux). Dependensi dev ini disetujui 2026-12-10.
+15. **Buka folder log:** `tauri-plugin-opener` (disetujui 2026-12-10), dipakai ulang modul `export` untuk "Tampilkan di folder".
+16. **Drag & resize jendela:** diverifikasi manual di Checkpoint D (input sintetis tidak mencapai loop move/size OS).
 
 ## Open Questions
 Tidak ada.

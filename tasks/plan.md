@@ -66,7 +66,7 @@ flowchart TD
 - [x] Task 9b: Test UI Playwright + `mockIPC` (screenshot untuk review visual)
 
 ### Checkpoint C — Visual (Windows)
-- [ ] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
+- [x] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
 
 ### Fase 4 — Operasional & rilis lokal (branch `feat/foundation-ops`)
 - [ ] Task 10: Logging berotasi + crash report lokal

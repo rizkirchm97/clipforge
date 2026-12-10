@@ -113,8 +113,8 @@
   - Dependencies: Task 8, 9
 
 ### ✅ Checkpoint C — Visual (Windows)
-- [ ] Review visual bersama dari screenshot test UI: tema, tipografi, title bar, ganti bahasa
-- [ ] Merge `feat/foundation-ui` → `main`
+- [x] Review visual bersama dari screenshot test UI: tema, tipografi, title bar, ganti bahasa
+- [x] Merge `feat/foundation-ui` → `main` (drag & resize ditunda ke smoke Checkpoint D)
 
 ## Fase 4 — Operasional & rilis lokal (`feat/foundation-ops`)
 
@@ -122,6 +122,7 @@
   - Acceptance:
     - [ ] `tracing` ke file harian di direktori log OS, simpan 7 file; level via `CLIPFORGE_LOG` (default `info`)
     - [ ] Panic hook menulis laporan JSON (pesan, backtrace, versi app, OS) ke direktori log; home directory pengguna diganti `~` dalam teks laporan
+    - [ ] Tombol "Buka folder log" di layar gagal-start via `tauri-plugin-opener`; capability opener hanya untuk folder log app
     - [ ] Command `set_crash_report_opt_in` (default false, disimpan di settings); command `debug_panic` hanya di build debug; tidak ada pengiriman jaringan
     - [ ] Unit test: penyusunan laporan & sanitasi path
   - Verify: `cargo test -p clipforge` · manual: panggil `debug_panic` → file laporan muncul, tidak ada request jaringan
