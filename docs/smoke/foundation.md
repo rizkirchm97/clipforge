@@ -2,7 +2,7 @@
 
 Checklist manual untuk setiap success criteria di `SPEC-foundation.md`. Yang sudah dicakup test otomatis cukup dicek lewat `bun run ci:local`; langkah manual hanya untuk hal yang tidak bisa diotomasi (input mouse asli ke OS, traffic lights macOS, penilaian visual).
 
-Status per 2026-12-10: **Windows terverifikasi** kecuali item bertanda _manual_. macOS dan Linux **menunggu remote** GitHub (CI) atau akses ke mesin.
+Status per 2026-12-10: **Windows terverifikasi** (termasuk item manual). macOS dan Linux **menunggu remote** GitHub (CI) atau akses ke mesin.
 
 ## Persiapan
 
@@ -20,7 +20,7 @@ Linux butuh paket `libwebkit2gtk-4.1-dev librsvg2-dev patchelf webkit2gtk-driver
 | # | Kriteria | Cara cek | Windows | macOS | Linux |
 |---|---|---|---|---|---|
 | 1 | Jendela bertema gelap, rute awal `login`, tanpa kilatan putih | Otomatis: E2E "opens on the login route", screenshot Playwright. Manual: buka app, perhatikan tidak ada frame putih saat jendela muncul | ✅ | menunggu remote | menunggu remote |
-| 2 | Jendela tidak bisa diperkecil di bawah 1024×640 | _Manual:_ seret tepi/pojok jendela sekecil mungkin (pegangan resize ±8 px **di luar** tepi terlihat); ukuran harus berhenti di 1024×640 | ⏳ manual | menunggu remote | menunggu remote |
+| 2 | Jendela tidak bisa diperkecil di bawah 1024×640 | _Manual:_ seret tepi/pojok jendela sekecil mungkin (pegangan resize ±8 px **di luar** tepi terlihat); ukuran harus berhenti di 1024×640 | ✅ manual | menunggu remote | menunggu remote |
 | 3a | Title bar Windows: drag memindahkan jendela | _Manual:_ seret area title bar (bukan tombol) | ✅ manual | — | — |
 | 3b | Double-click title bar → maximize/restore | Diverifikasi dengan klik mouse asli (Win32) | ✅ | menunggu remote | — |
 | 3c | Tombol min/max/close (Windows) | E2E maximize/restore; klik asli untuk minimize; tombol close hover merah (screenshot) | ✅ | — | — |

@@ -173,5 +173,5 @@
   - Dependencies: Task 13
 
 ### ✅ Checkpoint D — Foundation selesai
-- [ ] Merge `feat/foundation-ops` → `main`
-- [ ] Review bersama; status `foundation` di `SPEC.md` → selesai (Windows) / menunggu verifikasi macOS & Linux
+- [x] Merge `feat/foundation-ops` → `main`
+- [x] Review bersama; status `foundation` di `SPEC.md` → selesai (Windows) / menunggu verifikasi macOS & Linux

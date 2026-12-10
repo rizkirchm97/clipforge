@@ -198,7 +198,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 - **Never:** dependensi GPL/AGPL/SSPL/non-komersial; commit secret, key, atau `.env`; `backdrop-filter` di UI; memuat font/skrip dari CDN (app harus jalan offline); mengirim data media/transkrip ke server mana pun; `unwrap()` di kode non-test.
 
 ## Success Criteria
-> Status 2026-12-10: diverifikasi di **Windows** kecuali batas 1024×640 (manual, Checkpoint D); drag title bar ✅ dicek manual; macOS/Linux **menunggu remote**. Rincian per OS: `docs/smoke/foundation.md`.
+> Status 2026-12-10: diverifikasi di **Windows** termasuk drag title bar dan batas 1024×640 (dicek manual di Checkpoint D); macOS/Linux **menunggu remote**. Rincian per OS: `docs/smoke/foundation.md`.
 
 - [ ] `bun run tauri dev` membuka jendela bertema Pro-Studio Dark di Windows, macOS, dan Linux; rute awal `login` tampil tanpa kilatan putih.
 - [ ] Jendela tidak bisa diperkecil di bawah 1024×640.
