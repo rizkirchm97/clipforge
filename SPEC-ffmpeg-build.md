@@ -8,7 +8,7 @@
 Menyediakan biner **`ffmpeg` dan `ffprobe` berlisensi murni LGPL v2.1+** untuk 4 target (Windows x64, macOS arm64, macOS x86_64, Linux x64) yang:
 
 - dibangun **dari source dengan versi & checksum terkunci** di repo publik `rizkirchm97/clipforge-ffmpeg` (GitHub Actions gratis tanpa batas untuk repo publik; source + skrip build sekaligus memenuhi kewajiban LGPL),
-- memuat encoder GPU/OS (NVENC, AMF, QSV, Media Foundation, VideoToolbox, VAAPI) dan **OpenH264 lewat shim** yang memuat biner resmi Cisco saat runtime (lisensi paten AVC Cisco berlaku; ffmpeg tetap jalan tanpa biner Cisco),
+- memuat encoder GPU/OS (NVENC, AMF, QSV, Media Foundation, VideoToolbox, VAAPI); **tanpa OpenH264** — encoder CPU dibuat di Rust (lihat Keputusan), ffmpeg cukup menyediakan frame mentah lewat pipe dan me-mux stream H.264 hasilnya,
 - memuat `libass` untuk burn-in caption ASS dan `dav1d` untuk decode AV1,
 - **tidak bisa mengakses jaringan** (`--disable-network`), sesuai prinsip local-first,
 - diunduh ke repo aplikasi oleh skrip dengan **SHA256 terkunci** dan dibundel sebagai sidecar Tauri `externalBin`.
@@ -23,7 +23,7 @@ Pengguna akhir tidak melihat modul ini langsung; keberhasilannya terlihat saat `
 | Lisensi | LGPL v2.1+: tanpa `--enable-gpl`, tanpa `--enable-version3`, tanpa `--enable-nonfree` |
 | Distribusi | Dibundel di installer sebagai `externalBin` |
 | macOS | arm64 dan x86_64 terpisah |
-| OpenH264 | Tidak dibangun dari source; biner Cisco diunduh aplikasi (modul `media-engine`) hanya saat encoder CPU dibutuhkan |
+| OpenH264 | **Tidak ada di ffmpeg.** Encoder CPU = Rust (`openh264` crate, BSD-2, fitur `libloading` saja, **tanpa** fitur `source`) yang memuat biner resmi Cisco 2.7.0; diunduh terpisah oleh aplikasi + toggle + teks atribusi Cisco (modul `media-engine`/`export`, disetujui 2026-12-11) |
 | Decoder | Decoder bawaan FFmpeg disertakan; review hukum paten codec wajib sebelum rilis berbayar (modul `release`) |
 | Repo | `rizkirchm97/clipforge-ffmpeg` (publik) |
 
@@ -44,8 +44,6 @@ Pengguna akhir tidak melihat modul ini langsung; keberhasilannya terlihat saat `
 | nv-codec-headers | 13.1.15.0 | MIT | NVENC/NVDEC (driver dimuat dinamis oleh ffmpeg) |
 | AMF headers | 1.5.3 | MIT | encoder AMD (runtime dimuat dinamis) |
 | libvpl | 2.17.0 | MIT | encoder Intel QSV (dispatcher statis, runtime dimuat dinamis) |
-| OpenH264 **headers** | 2.7.0 | BSD-2-Clause | API untuk shim; tanpa kode encoder |
-| **shim `cf-openh264`** | (kode kita) | BSD-2-Clause | lihat Perilaku #3 |
 
 ### Dari OS (tidak dibundel)
 Media Foundation, D3D11VA/DXVA2 (Windows); VideoToolbox, AudioToolbox, CoreText (macOS); **libva** + driver VAAPI, glibc (Linux).
@@ -61,7 +59,7 @@ Basis (semua OS):
 --disable-autodetect --disable-gpl --disable-nonfree --disable-network
 --disable-doc --disable-ffplay --disable-debug --enable-static --disable-shared
 --enable-libass --enable-libfreetype --enable-libharfbuzz --enable-libfribidi
---enable-libdav1d --enable-zlib --enable-libopenh264 --disable-decoder=libopenh264
+--enable-libdav1d --enable-zlib
 ```
 
 | OS | Tambahan |
@@ -96,11 +94,10 @@ Repo `rizkirchm97/clipforge-ffmpeg` (publik):
 ```
 clipforge-ffmpeg/
 ├── README.md                 # tujuan, lisensi, cara build ulang (penawaran source LGPL)
-├── LICENSE                   # BSD-2-Clause untuk skrip & shim (FFmpeg tetap LGPL)
+├── LICENSE                   # BSD-2-Clause untuk skrip build (FFmpeg tetap LGPL)
 ├── versions.env              # versi + SHA256 tarball setiap source (satu-satunya tempat versi)
 ├── build.sh                  # orkestrasi per target
 ├── deps/<lib>.sh             # resep build per dependensi
-├── shim/cf-openh264.c        # shim OpenH264 (dlopen biner Cisco)
 ├── verify.sh
 ├── test/caption.ass          # uji burn-in libass
 └── .github/workflows/build.yml
@@ -133,10 +130,10 @@ src-tauri/capabilities/default.json   # TIDAK diubah: frontend tidak boleh menja
 
 1. **Build dari source terkunci.** Setiap tarball diunduh dari URL resmi dan dicocokkan dengan SHA256 di `versions.env`; tidak cocok → build gagal. Tidak ada paket sistem yang ikut ter-link kecuali daftar "Dari OS".
 2. **Lisensi diperiksa di build, bukan dipercaya.** `verify.sh` gagal bila `ffmpeg -buildconf` memuat `--enable-gpl`, `--enable-nonfree`, atau `--enable-version3`, atau bila `ffmpeg -L` tidak menyebut "GNU Lesser General Public License version 2.1 or later".
-3. **Shim OpenH264.** FFmpeg di-link ke `cf-openh264` (statis), yang mengekspor `WelsCreateSVCEncoder`, `WelsDestroySVCEncoder`, `WelsGetCodecVersion(Ex)`. Saat pertama dipanggil, shim memuat biner Cisco dari path di variabel lingkungan `CLIPFORGE_OPENH264_PATH` (dlopen/LoadLibrary) dan meneruskan panggilan. Bila variabel kosong, file tidak ada, atau versi ABI tidak cocok dengan header 2.7.0 → `WelsCreateSVCEncoder` mengembalikan error, sehingga `-c:v libopenh264` gagal **dengan pesan error biasa** dan semua fungsi ffmpeg lain tetap jalan. Shim tidak mengunduh apa pun.
+3. **Jalur encoder CPU (dipakai encoder Rust).** ffmpeg harus bisa (a) menulis frame `rawvideo` `yuv420p` ke stdout setelah crop/scale/burn-in caption, dan (b) me-mux stream H.264 Annex B dari stdin/file bersama audio ke MP4 dengan `-c copy`. ffmpeg **tidak** memuat `libopenh264`.
 4. **Tanpa dependensi dinamis tak terduga.** `verify.sh` mencocokkan output `objdump -p` (Windows), `otool -L` (macOS), `readelf -d` (Linux) dengan allowlist per OS (DLL sistem Windows; framework/`libSystem` macOS; `libc`, `libm`, `libpthread`, `libdl`, `libva*`, `libdrm` Linux).
-5. **Encoder wajib ada.** `ffmpeg -encoders` harus memuat: semua OS `libopenh264`, `aac`; Windows `h264_nvenc`, `h264_amf`, `h264_qsv`, `h264_mf`; macOS `h264_videotoolbox`; Linux `h264_nvenc`, `h264_vaapi`, `h264_qsv`. Filter `subtitles`/`ass` dan decoder `libdav1d`, `h264`, `hevc`, `aac` wajib ada.
-6. **Uji fungsional di CI tanpa GPU:** (a) `testsrc` 1080×1920 → encode `libopenh264` dengan biner Cisco 2.7.0 yang diunduh CI dari `ciscobinary.openh264.org` (SHA256 dicek) → `ffprobe` memastikan stream H.264 1080×1920; (b) tanpa `CLIPFORGE_OPENH264_PATH`, `ffmpeg -version` tetap jalan dan encode `libopenh264` gagal dengan exit ≠ 0 tanpa crash; (c) burn-in `test/caption.ass` dengan font bawaan repo berhasil; (d) macOS: encode `h264_videotoolbox` (runner macOS punya VideoToolbox).
+5. **Encoder wajib ada.** `ffmpeg -encoders` harus memuat: semua OS `aac`, dan **tidak** memuat `libopenh264`/`libx264`/`libx265`; Windows `h264_nvenc`, `h264_amf`, `h264_qsv`, `h264_mf`; macOS `h264_videotoolbox`; Linux `h264_nvenc`, `h264_vaapi`, `h264_qsv`. Filter `subtitles`/`ass` dan decoder `libdav1d`, `h264`, `hevc`, `aac` wajib ada.
+6. **Uji fungsional di CI tanpa GPU:** (a) `testsrc` 1080×1920 + burn-in `test/caption.ass` → `rawvideo yuv420p` ke pipe menghasilkan tepat `1080×1920×1,5` byte per frame; (b) `test/sample.h264` (Annex B, di-commit) + audio `sine` → MP4 dengan `-c copy`, lalu `ffprobe` melihat stream H.264 + AAC; (c) macOS: encode `h264_videotoolbox`; Windows/Linux: encoder GPU hanya dicek keberadaannya (runner tanpa GPU).
 7. **Rilis dapat diaudit.** Setiap Release memuat `sources.tar.xz`, `THIRD_PARTY.json`, `buildconf-*.txt`, `SHA256SUMS`. `THIRD_PARTY.json` dipakai modul `release` untuk halaman Open Source Licenses.
 8. **Pengambilan di repo aplikasi.** `bun run ffmpeg:fetch` membaca `ffmpeg.lock.json`, mengunduh aset untuk triple OS ini (atau semua dengan `--all`), memverifikasi SHA256, dan menaruhnya di `src-tauri/binaries/` dengan izin eksekusi. Checksum salah → gagal tanpa menimpa file lama. Sudah ada & cocok → tidak mengunduh ulang. `ci:local` dan CI aplikasi menjalankannya sebelum build.
 9. **Bundling.** `tauri.conf.json` mendaftarkan `externalBin`; `tauri build --no-bundle` di ketiga OS menyertakan ffmpeg & ffprobe di samping executable aplikasi. Belum ada kode Rust yang memanggil ffmpeg (itu `hardware-profiler`/`media-engine`); modul ini hanya memastikan biner ada dan bisa dijalankan dari path sidecar.
@@ -145,7 +142,6 @@ src-tauri/capabilities/default.json   # TIDAK diubah: frontend tidak boleh menja
 ## Code Style
 
 - Skrip build: POSIX `sh`/`bash` dengan `set -euo pipefail`; satu file resep per dependensi, fungsi kecil, tanpa logika tersembunyi di YAML (workflow hanya memanggil `build.sh`/`verify.sh`).
-- Shim C: C11, tanpa alokasi global selain handle library, tanpa thread-unsafe lazy init (pakai `pthread_once`/`InitOnceExecuteOnce`).
 - `ffmpeg-fetch.ts`: TypeScript, mengikuti gaya `scripts/ci.ts`.
 
 ## Testing Strategy
@@ -153,7 +149,6 @@ src-tauri/capabilities/default.json   # TIDAK diubah: frontend tidak boleh menja
 | Level | Alat | Lokasi | Cakupan |
 |---|---|---|---|
 | Verifikasi build | `verify.sh` | repo ffmpeg, CI 4 target | Perilaku #2, #4, #5, #6 |
-| Unit shim | test C kecil | `shim/test.c` | path kosong/salah/ABI salah → error; path benar → encoder dibuat |
 | Skrip fetch | vitest | repo aplikasi `scripts/ffmpeg-fetch.test.ts` | checksum cocok/salah, file sudah ada, triple tiap OS |
 | Integrasi aplikasi | E2E/manual | repo aplikasi | `tauri build --no-bundle` memuat sidecar; `ffmpeg -version` dari folder build jalan |
 
@@ -161,19 +156,20 @@ src-tauri/capabilities/default.json   # TIDAK diubah: frontend tidak boleh menja
 
 - **Always:** versi & SHA256 hanya di `versions.env` / `ffmpeg.lock.json`; setiap Release lolos `verify.sh`; source lengkap ikut di Release; biner tidak pernah di-commit ke repo aplikasi.
 - **Ask first:** menambah library/codec baru; mengaktifkan jaringan; menaikkan versi major FFmpeg; mengubah allowlist dependensi dinamis; mengubah capability Tauri untuk sidecar.
-- **Never:** `--enable-gpl`, `--enable-version3`, `--enable-nonfree`; libx264/libx265/fdk-aac atau library GPL apa pun; mengompilasi OpenH264 dari source; membundel biner Cisco di installer; yt-dlp/downloader; memakai biner FFmpeg buatan pihak ketiga.
+- **Never:** `--enable-gpl`, `--enable-version3`, `--enable-nonfree`; libx264/libx265/fdk-aac atau library GPL apa pun; OpenH264 di dalam ffmpeg; mengompilasi OpenH264 dari source (termasuk fitur `source` crate `openh264` di aplikasi); membundel biner Cisco di installer; yt-dlp/downloader; memakai biner FFmpeg buatan pihak ketiga.
 
 ## Success Criteria
 
 - [ ] Workflow repo publik menghasilkan Release `ffmpeg-9.0.3-cf1` berisi 8 biner (4 target × ffmpeg/ffprobe), `sources.tar.xz`, `THIRD_PARTY.json`, `buildconf-*.txt`, `SHA256SUMS`.
 - [ ] `verify.sh` hijau di keempat target (lisensi LGPL 2.1+, allowlist dependensi, encoder wajib, uji fungsional).
-- [ ] Tanpa biner Cisco: ffmpeg jalan normal, encode `libopenh264` gagal dengan error tanpa crash. Dengan biner Cisco 2.7.0: encode H.264 1080×1920 berhasil.
+- [ ] Jalur encoder CPU siap: frame `rawvideo` keluar lewat pipe dan stream H.264 Annex B bisa di-mux dengan audio (Perilaku #3, #6).
 - [ ] `bun run ffmpeg:fetch` di Windows mengunduh & memverifikasi biner; checksum yang diubah membuat fetch gagal.
 - [ ] `bun run tauri build --no-bundle` di Windows menyertakan `ffmpeg.exe`/`ffprobe.exe` dan keduanya jalan dari folder hasil build; macOS/Linux lewat CI aplikasi.
 - [ ] Ukuran ffmpeg + ffprobe per target tercatat dan ≤ 80 MB (atau penyimpangan disetujui).
 
-## Pertanyaan Terbuka
+## Keputusan (dijawab 2026-12-11)
 
-1. **Shim OpenH264 (Perilaku #3)** — dibanding alternatif: (a) ffmpeg kedua khusus OpenH264 (+20–40 MB installer), (b) encoder Rust terpisah memakai crate `openh264` dengan pipe frame mentah dari ffmpeg (logika pindah ke modul `export`). Rekomendasi: shim.
-2. **Linux tanpa `libva`** — ffmpeg yang di-link ke `libva` gagal start bila `libva2` tidak terpasang (umumnya terpasang di desktop Ubuntu/Fedora). Rekomendasi: deklarasikan `libva2` sebagai dependensi paket `.deb`/`.rpm` di modul `release`; AppImage memeriksa dan menampilkan pesan.
-3. **Font caption** — libass butuh file font; rekomendasi: font caption dibundel aplikasi (diputuskan di modul `captions`), di modul ini cukup satu font uji OFL di repo ffmpeg.
+1. **Encoder CPU di Rust**, bukan shim C atau ffmpeg kedua: tidak ada kode C milik ClipForge. Syarat lisensi biner Cisco (`openh264.org/BINARY_LICENSE.txt`) dipenuhi di modul `media-engine`/`export`: (1) biner diunduh terpisah dari Cisco ke perangkat pengguna, tidak dibundel; (2) pengguna bisa mengaktifkan/menonaktifkan/mengaktifkan lagi di Pengaturan; (3) di lokasi itu tampil teks "OpenH264 Video Codec provided by Cisco Systems, Inc."; plus SHA256 biner diverifikasi dan CI aplikasi gagal bila fitur `source` crate `openh264` aktif.
+2. **Klausul AVC "personal use … does not receive remuneration"** berlaku untuk semua encoder H.264 (termasuk GPU/OS), bukan khusus OpenH264 → masuk agenda review hukum paten codec di modul `release`.
+3. **Linux:** `libva2` dideklarasikan sebagai dependensi paket `.deb`/`.rpm`; AppImage memeriksa dan memberi pesan jelas (modul `release`).
+4. **Font caption** diputuskan di modul `captions`; modul ini memakai satu font uji OFL.
