@@ -157,7 +157,7 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
 
 ## Perilaku yang ditetapkan
 1. **Bootstrap:** command `app_bootstrap` → `{ locale, crashReportOptIn, route }`. Di foundation `route` selalu `"login"`; `licensing` dan `onboarding` kelak yang menentukannya. Frontend mengarahkan ke rute tersebut sebelum render.
-2. **Jendela:** ukuran awal 1440×900, **minimum 1280×720** (320 + 352 + stage ≥ 400 + margin), latar `canvas` sejak frame pertama (tanpa kilatan putih). **Hanya tema gelap** — tidak ada toggle tema.
+2. **Jendela:** ukuran awal 1440×900, **minimum 1024×640** (muat di area kerja laptop 1080p @150% = 1280×688; di bawah lebar 1280 panel kiri/kanan workspace bisa dilipat — dikerjakan `workspace-ui`; diubah dari 1280×720 pada 2026-12-10), latar `canvas` sejak frame pertama (tanpa kilatan putih). **Hanya tema gelap** — tidak ada toggle tema.
 3. **Title bar custom** yang menyatu dengan top bar 48px (komponen `TitleBar.svelte` dipakai di semua rute):
    - macOS: `titleBarStyle: "Overlay"` + judul tersembunyi; traffic lights native tetap ada, konten diberi padding kiri agar tidak tertutup.
    - Windows: `decorations: false` (via `tauri.windows.conf.json`); tombol minimize / maximize-restore / close sendiri (ikon Lucide, area klik ≥ 44×32 px, close hover `danger`).
@@ -198,10 +198,10 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 - **Never:** dependensi GPL/AGPL/SSPL/non-komersial; commit secret, key, atau `.env`; `backdrop-filter` di UI; memuat font/skrip dari CDN (app harus jalan offline); mengirim data media/transkrip ke server mana pun; `unwrap()` di kode non-test.
 
 ## Success Criteria
-> Status 2026-12-10: diverifikasi di **Windows** kecuali drag & batas 1280×720 (manual, Checkpoint D); macOS/Linux **menunggu remote**. Rincian per OS: `docs/smoke/foundation.md`.
+> Status 2026-12-10: diverifikasi di **Windows** kecuali batas 1024×640 (manual, Checkpoint D); drag title bar ✅ dicek manual; macOS/Linux **menunggu remote**. Rincian per OS: `docs/smoke/foundation.md`.
 
 - [ ] `bun run tauri dev` membuka jendela bertema Pro-Studio Dark di Windows, macOS, dan Linux; rute awal `login` tampil tanpa kilatan putih.
-- [ ] Jendela tidak bisa diperkecil di bawah 1280×720.
+- [ ] Jendela tidak bisa diperkecil di bawah 1024×640.
 - [ ] Title bar custom berfungsi di Windows dan macOS: drag memindahkan jendela, double-click maximize/restore, tombol min/max/close (Windows) dan traffic lights (macOS) bekerja, tidak ada title bar native yang tampil. Linux memakai dekorasi native (resize/snap/tema GTK dari OS), top bar 48px tetap tampil di bawahnya tanpa tombol jendela sendiri.
 - [ ] Ganti bahasa ID↔EN mengubah semua teks placeholder seketika dan bertahan setelah restart.
 - [ ] `clipforge.db` dibuat di app-data dengan WAL aktif; menjalankan app dua kali tidak mengubah versi skema (test integrasi hijau).
@@ -232,6 +232,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 19. **`CLIPFORGE_DATA_DIR` hanya di build debug:** E2E mengarahkan data & log ke folder sementara (Windows mengambil folder data dari API sistem, bukan env). Build rilis tidak bisa dialihkan.
 20. **Allowlist lisensi npm** ditambah `Zlib` dan `PSF-2.0` (permisif); `@promptbook/utils` (CC-BY-4.0, dependensi WebdriverIO, tidak ikut ke app) dikecualikan.
 21. **Semua Tauri command `async` dan isinya dibungkus `guard(...)`** (disetujui 2026-12-10). Command sinkron berjalan di thread utama WebView2: panic di sana meng-abort seluruh app. Di command async tanpa `guard`, panic memutus IPC, JS Tauri mengulang lewat jalur cadangan (command jalan dua kali) lalu menggantung. Dengan `guard`, panic → `AppError::Internal` (`code: "internal"`), laporan crash tetap ditulis hook, app tetap hidup. Berlaku untuk semua modul berikutnya.
+22. **Ukuran minimum jendela 1024×640** (disetujui 2026-12-10). Di laptop 1920×1200 @150% (logis 1280×800) batas lama 1280×720 sama dengan lebar layar sehingga jendela tidak bisa di-resize, dan di 1080p @150% lebih tinggi dari area kerja (1280×688). Resize Windows tanpa dekorasi lewat bingkai bayangan ±8 px **di luar** tepi terlihat (hit-test OS terverifikasi).
 
 ## Open Questions
 Tidak ada.

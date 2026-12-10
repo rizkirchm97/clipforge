@@ -113,7 +113,7 @@ Font di-self-host dari `@fontsource-variable/*` (OFL-1.1); tidak ada CDN.
   --spacing-bottom-zone: 152px;
 }
 ```
-Jendela minimum 1280×720 → stage minimum ≈ 1280 − 320 − 352 = 608 px.
+Jendela minimum 1024×640. Pada lebar ≥ 1280 keempat zona tampil (stage ≈ lebar − 320 − 352 ≥ 608 px); di bawah 1280 panel kiri (320) dan kanan (352) bisa dilipat sehingga stage tetap ≥ 600 px.
 
 ### 2.5 Gerak
 | Token | Nilai | Pemakaian |

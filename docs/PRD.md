@@ -128,7 +128,7 @@ Prioritas: **M** = Must (rilis tertahan bila tidak ada), **S** = Should, **C** =
 | NFR-2 | Offline | Setelah aktivasi & unduh model, semua fitur (kecuali BYOK) berjalan tanpa internet hingga 30 hari. |
 | NFR-3 | Performa | Lihat target waktu §5. UI tetap ≥ 60 FPS saat job berjalan (rayon dibatasi `max(cores−2, 1)`). |
 | NFR-4 | Memori | Pemutaran file multi-GB tanpa memuat ke RAM (HTTP Range). Tidak ada OOM VRAM: job GPU berurutan, sidecar dimatikan setelah selesai. |
-| NFR-5 | Platform | Windows 10 22H2+, macOS 12+ (Apple Silicon & Intel), Ubuntu 22.04+ / Fedora 40+. Resolusi minimum 1280×720. |
+| NFR-5 | Platform | Windows 10 22H2+, macOS 12+ (Apple Silicon & Intel), Ubuntu 22.04+ / Fedora 40+. Jendela minimum 1024×640 (muat di laptop 1080p dengan skala 150%). |
 | NFR-6 | Kepatuhan lisensi | Tanpa dependensi GPL/AGPL; FFmpeg LGPL sebagai sidecar; model AI berlisensi komersial (Apache-2.0/MIT). Dicek otomatis di CI. |
 | NFR-7 | Keamanan | Secret (API key, sertifikat, token) hanya di OS keyring. CSP ketat. Tidak ada secret di log. |
 | NFR-8 | Aksesibilitas | Kontras teks WCAG AA, navigasi keyboard penuh, fokus terlihat, `prefers-reduced-motion` dihormati. |

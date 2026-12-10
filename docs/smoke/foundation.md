@@ -20,8 +20,8 @@ Linux butuh paket `libwebkit2gtk-4.1-dev librsvg2-dev patchelf webkit2gtk-driver
 | # | Kriteria | Cara cek | Windows | macOS | Linux |
 |---|---|---|---|---|---|
 | 1 | Jendela bertema gelap, rute awal `login`, tanpa kilatan putih | Otomatis: E2E "opens on the login route", screenshot Playwright. Manual: buka app, perhatikan tidak ada frame putih saat jendela muncul | ✅ | menunggu remote | menunggu remote |
-| 2 | Jendela tidak bisa diperkecil di bawah 1280×720 | _Manual:_ seret tepi/pojok jendela sekecil mungkin; ukuran harus berhenti di 1280×720 | ⏳ manual | menunggu remote | menunggu remote |
-| 3a | Title bar Windows: drag memindahkan jendela | _Manual:_ seret area title bar (bukan tombol) | ⏳ manual | — | — |
+| 2 | Jendela tidak bisa diperkecil di bawah 1024×640 | _Manual:_ seret tepi/pojok jendela sekecil mungkin (pegangan resize ±8 px **di luar** tepi terlihat); ukuran harus berhenti di 1024×640 | ⏳ manual | menunggu remote | menunggu remote |
+| 3a | Title bar Windows: drag memindahkan jendela | _Manual:_ seret area title bar (bukan tombol) | ✅ manual | — | — |
 | 3b | Double-click title bar → maximize/restore | Diverifikasi dengan klik mouse asli (Win32) | ✅ | menunggu remote | — |
 | 3c | Tombol min/max/close (Windows) | E2E maximize/restore; klik asli untuk minimize; tombol close hover merah (screenshot) | ✅ | — | — |
 | 3d | Traffic lights macOS, tanpa title bar native | _Manual_ di macOS | — | menunggu remote | — |
