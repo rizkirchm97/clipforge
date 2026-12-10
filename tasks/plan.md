@@ -47,7 +47,7 @@ flowchart TD
 - [x] `bun run tauri dev` membuka jendela; `cargo deny` & `lint:licenses` lolos; review bersama sebelum lanjut
 
 ### Fase 2 — Konvensi inti (branch `feat/foundation-core`)
-- [ ] Task 4: `AppError` + lint workspace
+- [x] Task 4: `AppError` + lint workspace
 - [ ] Task 5: SQLite + migrasi + settings
 - [ ] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
 

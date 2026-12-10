@@ -37,7 +37,7 @@
 
 ## Fase 2 — Konvensi inti (`feat/foundation-core`)
 
-- [ ] **Task 4: `AppError` + lint workspace** · S
+- [x] **Task 4: `AppError` + lint workspace** · S
   - Acceptance:
     - [ ] `[workspace.lints.clippy]` `unwrap_used = "deny"`, `expect_used = "warn"`; `src-tauri` mewarisi `[lints] workspace = true`
     - [ ] `AppError` (thiserror) dengan `code()` stabil dan `Serialize` → `{code, message}`
