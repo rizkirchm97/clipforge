@@ -94,8 +94,8 @@
 
 - [ ] **Task 9: Title bar custom + aturan jendela** · M
   - Acceptance:
-    - [ ] Jendela 1440×900, minimum 1280×720; Windows/Linux `decorations: false`; macOS via `tauri.macos.conf.json` `titleBarStyle: "Overlay"` + judul tersembunyi
-    - [ ] `TitleBar.svelte` 48 px di layout: area drag, double-click maximize/restore, tombol min/max-restore/close (Win/Linux, ≥ 44×32 px, `aria-label` i18n, close hover `danger`), padding kiri untuk traffic lights (macOS)
+    - [ ] Jendela 1440×900, minimum 1280×720; Windows `decorations: false` (via `tauri.windows.conf.json`), Linux dekorasi native; macOS via `tauri.macos.conf.json` `titleBarStyle: "Overlay"` + judul tersembunyi
+    - [ ] `TitleBar.svelte` 48 px di layout: area drag, double-click maximize/restore, tombol min/max-restore/close (hanya Windows, ≥ 44×32 px, `aria-label` i18n, close hover `danger`), padding kiri untuk traffic lights (macOS)
     - [ ] Capability hanya `start-dragging`, `minimize`, `toggle-maximize`, `close`, `is-maximized` (+ yang dibutuhkan IPC app)
   - Verify: `bun run check` · manual (Windows): drag, double-click, tiga tombol, resize dari tepi, tidak bisa < 1280×720, tidak ada title bar native
   - Files: `src/lib/components/TitleBar.svelte`, `src/routes/+layout.svelte`, `src-tauri/tauri.conf.json`, `src-tauri/tauri.macos.conf.json`, `src-tauri/capabilities/default.json`

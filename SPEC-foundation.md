@@ -156,7 +156,8 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
 2. **Jendela:** ukuran awal 1440×900, **minimum 1280×720** (320 + 352 + stage ≥ 400 + margin), latar `canvas` sejak frame pertama (tanpa kilatan putih). **Hanya tema gelap** — tidak ada toggle tema.
 3. **Title bar custom** yang menyatu dengan top bar 48px (komponen `TitleBar.svelte` dipakai di semua rute):
    - macOS: `titleBarStyle: "Overlay"` + judul tersembunyi; traffic lights native tetap ada, konten diberi padding kiri agar tidak tertutup.
-   - Windows & Linux: `decorations: false`; tombol minimize / maximize-restore / close sendiri (ikon Lucide, area klik ≥ 44×32 px, close hover `danger`).
+   - Windows: `decorations: false` (via `tauri.windows.conf.json`); tombol minimize / maximize-restore / close sendiri (ikon Lucide, area klik ≥ 44×32 px, close hover `danger`).
+   - Linux: dekorasi native OS; top bar 48px tanpa tombol jendela sendiri.
    - Area kosong top bar = `data-tauri-drag-region`; double-click = maximize/restore.
    - Capability hanya menambah izin window yang dipakai (`start-dragging`, `minimize`, `toggle-maximize`, `close`, `is-maximized`).
    - Diterima: Snap Layouts Windows 11 (hover tombol maximize) tidak muncul dengan tombol custom; snap via drag ke tepi layar & `Win+Arrow` tetap berfungsi.
@@ -193,7 +194,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 ## Success Criteria
 - [ ] `bun run tauri dev` membuka jendela bertema Pro-Studio Dark di Windows, macOS, dan Linux; rute awal `login` tampil tanpa kilatan putih.
 - [ ] Jendela tidak bisa diperkecil di bawah 1280×720.
-- [ ] Title bar custom berfungsi di 3 OS: drag memindahkan jendela, double-click maximize/restore, tombol min/max/close (Win/Linux) dan traffic lights (macOS) bekerja, tidak ada title bar native yang tampil.
+- [ ] Title bar custom berfungsi di Windows dan macOS: drag memindahkan jendela, double-click maximize/restore, tombol min/max/close (Windows) dan traffic lights (macOS) bekerja, tidak ada title bar native yang tampil. Linux memakai dekorasi native (resize/snap/tema GTK dari OS), top bar 48px tetap tampil di bawahnya tanpa tombol jendela sendiri.
 - [ ] Ganti bahasa ID↔EN mengubah semua teks placeholder seketika dan bertahan setelah restart.
 - [ ] `clipforge.db` dibuat di app-data dengan WAL aktif; menjalankan app dua kali tidak mengubah versi skema (test integrasi hijau).
 - [ ] Command yang gagal sampai di frontend sebagai `{code, message}` dan ditampilkan lewat teks i18n `error_<code>` (test vitest hijau).
@@ -214,6 +215,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 10. **Lokasi data:** local app-data (bukan roaming).
 11. **Gagal start:** layar error di jendela app, tanpa dependensi baru.
 12. **Merge:** `--no-ff` di setiap checkpoint.
+13. **Title bar Linux native:** `decorations: false` di Linux sering menghilangkan tepi resize dan bayangan (GNOME Wayland); Linux tetap memakai dekorasi OS, custom hanya Windows + macOS.
 
 ## Open Questions
 Tidak ada.
