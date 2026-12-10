@@ -1,177 +1,96 @@
-# Todo: foundation
+# Todo — `ffmpeg-build`
 
-> Plan: [plan.md](plan.md) · Spec: [SPEC-foundation.md](../SPEC-foundation.md)
-> Definition of Done tiap task: acceptance terpenuhi, verifikasi dijalankan & hasilnya dilaporkan, tidak ada `unwrap()` non-test, teks lewat i18n (mulai Task 8), commit Conventional Commits `…(foundation): …`.
+Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md)
 
-## Fase 1 — Kerangka (`feat/foundation-scaffold`)
+## Fase 1 — Repo & fondasi build
 
-- [x] **Task 1: Inisialisasi repo git lokal** · XS
+- [ ] **Task 1: Repo aplikasi private + CI bertingkat** · S
   - Acceptance:
-    - [ ] `git init` dengan branch `main`; commit awal berisi `SPEC*.md`, `docs/`, `tasks/`
-    - [ ] `.gitignore` (target/, node_modules/, build/, .svelte-kit/, *.db, .env*), `.gitattributes` (`* text=auto eol=lf`), `.editorconfig`
-  - Verify: `git status` bersih; `git log --oneline` menampilkan 1 commit
-  - Files: `.gitignore`, `.gitattributes`, `.editorconfig`
+    - [ ] (Konfirmasi dulu) `gh repo create rizkirchm97/clipforge --private`, remote `origin`, push `main`
+    - [ ] Proteksi `main` (wajib CI, tanpa push langsung/force-push) — bila GitHub Free menolak untuk repo private, catat di `SPEC.md` dan pakai disiplin lokal
+    - [ ] `ci.yml` bertingkat: `push` ke branch selain `main` → Linux; `pull_request` ke `main` → Linux + Windows; `push` ke `main` / `workflow_dispatch` → + macOS jalur ringan; `paths-ignore` untuk `**/*.md`, `docs/**`; cache Rust + bun; `concurrency` cancel
+    - [ ] `scripts/ci.ts` mendukung jalur ringan (`CI_PROFILE=light`: tanpa Playwright, build rilis, E2E)
+    - [ ] Baseline screenshot Playwright Linux dihasilkan CI lalu di-commit
+  - Verify: run CI Linux hijau di GitHub; satu run macOS manual hijau; `bun run ci:local` tetap hijau
+  - Files: `.github/workflows/ci.yml`, `scripts/ci.ts`, `SPEC.md`, `tests/ui/app.spec.ts-snapshots/*-linux.png`
   - Dependencies: —
 
-- [x] **Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela** · M (sebagian besar hasil generator)
+- [ ] **Task 2: Repo publik `clipforge-ffmpeg` — source terkunci + fixture** · M
   - Acceptance:
-    - [ ] SvelteKit SPA (`adapter-static` + fallback, `ssr = false`) dikonfigurasi sesuai dokumentasi resmi SvelteKit 3; `bun run build` menghasilkan folder statis
-    - [ ] Workspace Cargo root (`members = ["src-tauri"]`, `edition 2024`, `rust-version 1.92`); `identifier = app.clipforge.desktop`; `main.rs` tipis memanggil `clipforge_lib::run()`
-    - [ ] `bun run tauri dev` membuka jendela berisi halaman Svelte; `bun run check` lolos (bila TS 7 tidak kompatibel: pin versi yang didukung & catat di spec)
-  - Verify: `bun run build` · `bun run check` · `cargo check --workspace` · manual: jendela terbuka di Windows
-  - Files: `package.json`, `svelte.config.js`, `vite.config.ts`, `Cargo.toml`, `src-tauri/{Cargo.toml,tauri.conf.json,src/main.rs,src/lib.rs}` (+ file generator)
-  - Dependencies: Task 1
+    - [ ] (Konfirmasi dulu) `gh repo create rizkirchm97/clipforge-ffmpeg --public`, folder lokal `C:\JAWA\hustle\clipforge-ffmpeg`
+    - [ ] `README.md` (Inggris: tujuan, lisensi, cara build ulang, penawaran source LGPL), `LICENSE` BSD-2-Clause "ClipForge contributors"
+    - [ ] `versions.env`: versi + URL resmi + SHA256 untuk FFmpeg 9.0.3, libass 0.17.5, FreeType 2.15.0, HarfBuzz 15.2.0, FriBidi 1.0.18, Fontconfig 2.18.4, dav1d 1.5.5, zlib 1.4, nv-codec-headers 13.1.15.0, AMF 1.5.3, libvpl 2.17.0
+    - [ ] `scripts/fetch-sources.sh` mengunduh & memverifikasi; checksum salah → exit ≠ 0
+    - [ ] `test/caption.ass` + satu font uji OFL; `test/make-fixtures.sh` membuat `sample.h264` dari `testsrc` dengan ffmpeg distro (alat uji saja)
+    - [ ] Workflow `build.yml` (job `sources` di `ubuntu-22.04`) hijau; `sources.tar.xz` jadi artefak
+  - Verify: run workflow hijau; ubah satu SHA256 secara lokal → `fetch-sources.sh` gagal
+  - Files: repo publik `README.md`, `LICENSE`, `versions.env`, `scripts/fetch-sources.sh`, `test/*`, `.github/workflows/build.yml`
+  - Dependencies: —
 
-- [x] **Task 3: Kepatuhan lisensi otomatis** · S
+### Checkpoint A — Repo & source siap
+- [ ] CI Linux aplikasi hijau; macOS manual sekali hijau
+- [ ] Repo publik memverifikasi semua source
+
+## Fase 2 — Satu target lengkap
+
+- [ ] **Task 3: Linux x64 — dependensi + ffmpeg + `verify.sh`** · L (dipecah per dependensi di commit)
   - Acceptance:
-    - [ ] `deny.toml` dengan allowlist permisif + pengecualian MPL-2.0 per-crate untuk dependensi inti Tauri; `cargo deny check licenses` lolos
-    - [ ] Skrip `lint:licenses` (`license-checker-rseidelsohn --onlyAllow … --excludePrivatePackages`) lolos; allowlist tercatat di `package.json`
-    - [ ] Skrip `lint:css` gagal bila `backdrop-filter` ada di `src/` (diuji dengan file sementara)
-  - Verify: `cargo deny check licenses` · `bun run lint:licenses` · `bun run lint:css`
-  - Files: `deny.toml`, `package.json`
+    - [ ] `deps/*.sh` membangun statis: zlib, FreeType (FTL), FriBidi, HarfBuzz, Fontconfig, libass, dav1d, nv-codec-headers, libvpl
+    - [ ] `build.sh linux-x64` mengonfigurasi FFmpeg sesuai spec (`--disable-autodetect --disable-network` …, tanpa OpenH264) dan menghasilkan `ffmpeg-x86_64-unknown-linux-gnu`, `ffprobe-…`, `buildconf-….txt`
+    - [ ] `verify.sh`: (1) lisensi LGPL 2.1+ dan tanpa `--enable-gpl/version3/nonfree`; (2) `readelf -d` hanya `libc/libm/libpthread/libdl/libva*/libdrm`; (3) encoder `aac`, `h264_nvenc`, `h264_vaapi`, `h264_qsv` ada, `libopenh264/libx264/libx265` tidak ada; filter `subtitles`, decoder `libdav1d/h264/hevc/aac` ada; (4) `rawvideo yuv420p` 1080×1920 + burn-in ASS → ukuran byte per frame tepat; (5) mux `sample.h264` + audio `sine` → MP4, `ffprobe` melihat H.264 + AAC
+    - [ ] Uji negatif: `verify.sh` gagal pada biner yang dikonfigurasi dengan `--enable-gpl` (dijalankan sekali, hasil dicatat)
+  - Verify: job `linux-x64` hijau di `ubuntu-22.04`; ukuran dicatat
+  - Files: repo publik `build.sh`, `deps/*.sh`, `verify.sh`, `build.yml`
   - Dependencies: Task 2
 
-### ✅ Checkpoint A — Kerangka hidup
-- [x] Jendela terbuka via `bun run tauri dev`; semua perintah Task 2–3 hijau
-- [x] Merge `feat/foundation-scaffold` → `main` (`--no-ff`); review bersama sebelum Fase 2
+### Checkpoint B — Linux x64 lengkap
+- [ ] Review artefak, `buildconf`, ukuran
 
-## Fase 2 — Konvensi inti (`feat/foundation-core`)
+## Fase 3 — Semua target + rilis
 
-- [x] **Task 4: `AppError` + lint workspace** · S
+- [ ] **Task 4: Windows x64 — cross-compile mingw + verify di Windows** · M
   - Acceptance:
-    - [ ] `[workspace.lints.clippy]` `unwrap_used = "deny"`, `expect_used = "warn"`; `src-tauri` mewarisi `[lints] workspace = true`
-    - [ ] `AppError` (thiserror) dengan `code()` stabil dan `Serialize` → `{code, message}`
-    - [ ] Unit test: setiap varian menghasilkan `code` yang diharapkan & JSON berbentuk `{code, message}`
-  - Verify: `cargo test -p clipforge` · `cargo clippy --workspace --all-targets -- -D warnings`
-  - Files: `Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/src/error.rs`, `src-tauri/src/lib.rs`
+    - [ ] `build.sh windows-x64` di Ubuntu dengan `mingw-w64` (posix threads), semua dependensi statis, + `amf`, `mediafoundation`, `d3d11va`, `dxva2`
+    - [ ] Job `verify-windows` di `windows-latest` menjalankan `verify.sh` (Git Bash) atas artefak: dependensi hanya DLL sistem Windows; encoder `h264_nvenc`, `h264_amf`, `h264_qsv`, `h264_mf` ada; uji fungsional (4) dan (5) lolos
+  - Verify: kedua job hijau
   - Dependencies: Task 3
 
-- [x] **Task 5: SQLite + migrasi + settings** · M
+- [ ] **Task 5: macOS arm64 + x86_64** · M
   - Acceptance:
-    - [ ] `clipforge.db` di direktori **local** app-data (`app_local_data_dir`); `journal_mode=WAL`, `foreign_keys=ON`; migrasi `rusqlite_migration` dijalankan di `db::open` (pemanggilan saat startup dipasang di Task 6 bersama penanganan gagal-start)
-    - [ ] Migrasi 1 membuat `settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)`; `settings::get/set` bertipe
-    - [ ] Test integrasi: DB baru → versi skema 1; menjalankan migrasi dua kali tidak mengubah versi; WAL aktif; set/get round-trip
-  - Verify: `cargo test -p clipforge --test db`
-  - Files: `src-tauri/src/db.rs`, `src-tauri/src/settings.rs`, `src-tauri/src/state.rs`, `src-tauri/tests/db.rs`, `src-tauri/Cargo.toml`
-  - Dependencies: Task 4
+    - [ ] `build.sh macos-arm64` dan `macos-x64` (`MACOSX_DEPLOYMENT_TARGET=12.0`), + `videotoolbox`, `audiotoolbox`, `coreimage`; libass memakai CoreText
+    - [ ] `verify.sh`: `otool -L` hanya framework sistem & `libSystem`; `h264_videotoolbox` ada dan encode `testsrc` berhasil; uji fungsional (4)(5) lolos untuk kedua arsitektur (x86_64 lewat Rosetta bila dibangun di arm64)
+  - Verify: job macOS hijau untuk kedua arsitektur
+  - Dependencies: Task 3
 
-- [x] **Task 6: `app_bootstrap` + wrapper IPC + rute placeholder** · M
+- [ ] **Task 6: Release yang dapat diaudit** · S
   - Acceptance:
-    - [ ] Command `app_bootstrap` → `{ locale: string | null, crashReportOptIn, route: "login" }` (camelCase)
-    - [ ] `src/lib/ipc.ts`: `invoke` bertipe yang melempar `AppError { code, message }`; fungsi `errorMessageKey(code)` → `error_<code>` dengan fallback `error_unknown`
-    - [ ] Kegagalan inisialisasi (DB/direktori) tidak membuat app panic: state menyimpan error, `app_bootstrap` mengembalikan `AppError`, frontend menampilkan layar "Gagal memulai" (kode error + lokasi log; tombol buka folder log menyusul di Task 10)
-    - [ ] `+layout.svelte` memanggil bootstrap lalu mengarahkan ke `/login`; rute `login`, `onboarding`, `workspace` ada sebagai placeholder
-    - [ ] Vitest: pemetaan error & fallback kode tak dikenal
-  - Verify: `bun run test` · `bun run check` · manual: app terbuka di `/login`
-  - Files: `src-tauri/src/lib.rs`, `src/lib/ipc.ts`, `src/lib/ipc.test.ts`, `src/routes/+layout.svelte`, `src/routes/{login,onboarding,workspace}/+page.svelte`
-  - Dependencies: Task 5
+    - [ ] Job `release` (tag `ffmpeg-*` / `workflow_dispatch`) mengumpulkan 8 biner, `buildconf-*.txt`, `sources.tar.xz`, `THIRD_PARTY.json` (nama, versi, lisensi, URL, teks lisensi), `SHA256SUMS`, laporan ukuran
+    - [ ] Release `ffmpeg-9.0.3-cf1` terbit
+  - Verify: unduh Release, `sha256sum -c SHA256SUMS` lolos; ukuran ≤ 80 MB per target (atau ditanyakan)
+  - Dependencies: Task 4, 5
 
-### ✅ Checkpoint B — Konvensi inti
-- [x] `cargo test --workspace`, `cargo clippy … -D warnings`, `bun run test`, `bun run check` hijau
-- [x] App membuka `/login` dari hasil bootstrap; merge `feat/foundation-core` → `main`
+### Checkpoint C — Release
+- [ ] Review Release & ukuran
 
-## Fase 3 — Tampilan & bahasa (`feat/foundation-ui`)
+## Fase 4 — Integrasi aplikasi
 
-- [x] **Task 7: Design token + font + tanpa kilatan putih** · S
+- [ ] **Task 7: `bun run ffmpeg:fetch` + lock checksum** · S
   - Acceptance:
-    - [ ] `src/app.css` berisi seluruh token `docs/DESIGN-SYSTEM.md §2` (warna, font, tipografi, radius, gerak, layout) dalam `@theme`; font Plus Jakarta Sans & JetBrains Mono dari `@fontsource-variable` (tanpa CDN)
-    - [ ] Vitest: nilai warna di `app.css` identik dengan blok warna di `DESIGN-SYSTEM.md`
-    - [ ] Latar `canvas` sejak frame pertama (`backgroundColor` jendela + style inline `app.html`)
-  - Verify: `bun run test` · `bun run lint:css` · manual: tidak ada kilatan putih saat start (Windows)
-  - Files: `src/app.css`, `src/app.html`, `src/lib/tokens.test.ts`, `src-tauri/tauri.conf.json`, `package.json`
+    - [ ] `src-tauri/binaries/ffmpeg.lock.json` berisi tag Release + SHA256 tiap aset (diambil dari `SHA256SUMS`)
+    - [ ] `scripts/ffmpeg-fetch.ts`: unduh untuk triple OS ini atau `--all`; verifikasi SHA256; file lama tidak ditimpa bila gagal; tidak mengunduh ulang bila sudah cocok; izin eksekusi di macOS/Linux
+    - [ ] vitest: checksum cocok/salah, file sudah ada, pemetaan triple tiap OS
+    - [ ] `src-tauri/binaries/` di-`.gitignore` kecuali `ffmpeg.lock.json`
+  - Verify: `bun run test`; `bun run ffmpeg:fetch` di Windows sukses; checksum diubah → gagal
   - Dependencies: Task 6
 
-- [x] **Task 8: i18n ID/EN (Paraglide)** · M
+- [ ] **Task 8: Sidecar `externalBin` + CI aplikasi** · S
   - Acceptance:
-    - [ ] Paraglide 3 dikonfigurasi sesuai dokumentasi resmi; `messages/id.json` & `messages/en.json` untuk semua teks placeholder + `error_*`; teks ID tanpa kata ganti orang
-    - [ ] Locale awal: setting tersimpan → bila kosong, `navigator.languages` (`id*` → id, lainnya en) lalu disimpan via command `set_locale`
-    - [ ] Kontrol ganti bahasa sementara di placeholder login; pilihan bertahan setelah restart
-    - [ ] Vitest: fungsi deteksi locale (`id`, `id-ID`, `en-US`, `fr`, daftar kosong)
-  - Verify: `bun run test` · `cargo test -p clipforge` · manual: ganti bahasa → restart → tetap
-  - Files: `project.inlang/settings.json`, `messages/id.json`, `messages/en.json`, `src/lib/locale.ts`, `src/lib/locale.test.ts`
-  - Dependencies: Task 6
-  - Catatan: perbarui tabel Testing Strategy di `SPEC-foundation.md` (parser locale pindah ke vitest)
+    - [ ] `tauri.conf.json` `bundle.externalBin: ["binaries/ffmpeg", "binaries/ffprobe"]`; capability tidak diubah (frontend tidak bisa menjalankan sidecar)
+    - [ ] `scripts/ci.ts` dan `ci.yml` menjalankan `ffmpeg:fetch` sebelum build
+    - [ ] Test Rust (integration) menemukan `ffmpeg` di samping executable dan menjalankan `-version` (dilewati bila biner tidak ada, dengan pesan)
+    - [ ] `docs/smoke/ffmpeg-build.md`: cek per OS
+  - Verify: `bun run ci:local` hijau; `target/release/ffmpeg.exe -version` jalan; CI Linux aplikasi hijau
+  - Dependencies: Task 1, 7
 
-- [x] **Task 9: Title bar custom + aturan jendela** · M
-  - Acceptance:
-    - [ ] Jendela 1440×900, minimum 1280×720; Windows `decorations: false` (via `tauri.windows.conf.json`), Linux dekorasi native; macOS via `tauri.macos.conf.json` `titleBarStyle: "Overlay"` + judul tersembunyi
-    - [ ] `TitleBar.svelte` 48 px di layout: area drag, double-click maximize/restore, tombol min/max-restore/close (hanya Windows, ≥ 44×32 px, `aria-label` i18n, close hover `danger`), padding kiri untuk traffic lights (macOS)
-    - [ ] Capability hanya `start-dragging`, `minimize`, `toggle-maximize`, `close`, `is-maximized` (+ yang dibutuhkan IPC app)
-  - Verify: `bun run check` · manual (Windows): drag, double-click, tiga tombol, resize dari tepi, tidak bisa < 1280×720, tidak ada title bar native
-  - Files: `src/lib/components/TitleBar.svelte`, `src/routes/+layout.svelte`, `src-tauri/tauri.conf.json`, `src-tauri/tauri.macos.conf.json`, `src-tauri/capabilities/default.json`
-  - Dependencies: Task 7
-
-- [x] **Task 9b: Test UI Playwright + `mockIPC`** · S
-  - Acceptance:
-    - [ ] `@playwright/test` (dev) + `playwright.config.ts`: `webServer` = `vite build && vite preview`, Chromium saja (WebView2 & WebKitGTK diuji di E2E)
-    - [ ] Mock IPC lewat `@tauri-apps/api/mocks` diinjeksi sebelum app jalan (`addInitScript`); tanpa mengubah kode produksi
-    - [ ] Test: bootstrap → `/login`; bootstrap error → layar "Gagal memulai" dengan kode error; ganti bahasa ID↔EN mengubah teks & memanggil `set_locale`; latar `canvas` + font Plus Jakarta Sans terpakai
-    - [ ] Screenshot regression (`toHaveScreenshot`) untuk login, gagal-start, title bar; baseline per OS di-commit
-    - [ ] Script `bun run test:ui`; lisensi tetap lolos `lint:licenses`
-  - Verify: `bun run test:ui` hijau; screenshot dilampirkan untuk Checkpoint C
-  - Files: `playwright.config.ts`, `tests/ui/*.spec.ts`, `tests/ui/mock-ipc.ts`, `package.json`
-  - Dependencies: Task 8, 9
-
-### ✅ Checkpoint C — Visual (Windows)
-- [x] Review visual bersama dari screenshot test UI: tema, tipografi, title bar, ganti bahasa
-- [x] Merge `feat/foundation-ui` → `main` (drag & resize ditunda ke smoke Checkpoint D)
-
-## Fase 4 — Operasional & rilis lokal (`feat/foundation-ops`)
-
-- [x] **Task 10: Logging berotasi + crash report lokal** · M
-  - Acceptance:
-    - [ ] `tracing` ke file harian di direktori log OS, simpan 7 file; level via `CLIPFORGE_LOG` (default `info`)
-    - [ ] Panic hook menulis laporan JSON (pesan, backtrace, versi app, OS) ke direktori log; home directory pengguna diganti `~` dalam teks laporan
-    - [ ] Tombol "Buka folder log" di layar gagal-start via `tauri-plugin-opener`; capability opener hanya untuk folder log app
-    - [ ] Command `set_crash_report_opt_in` (default false, disimpan di settings); command `debug_panic` hanya di build debug; tidak ada pengiriman jaringan
-    - [ ] Unit test: penyusunan laporan & sanitasi path
-  - Verify: `cargo test -p clipforge` · manual: panggil `debug_panic` → file laporan muncul, tidak ada request jaringan
-  - Files: `src-tauri/src/logging.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/settings.rs`, `src-tauri/Cargo.toml`
-  - Dependencies: Task 5
-
-- [x] **Task 11: CSP + capability minimal** · XS
-  - Acceptance:
-    - [ ] CSP sesuai spec (perilaku #8); asset protocol aktif dengan scope kosong
-    - [ ] Tidak ada pelanggaran CSP di konsol devtools saat app berjalan
-  - Verify: `bun run tauri dev` + devtools console bersih
-  - Files: `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`
-  - Dependencies: Task 9
-
-- [x] **Task 12: Ikon placeholder + `tauri build`** · XS
-  - Acceptance:
-    - [ ] `src-tauri/icons/source.svg` (bentuk sederhana, warna token) → set ikon dari `bun run tauri icon`
-    - [ ] `bun run tauri build --no-bundle` sukses
-  - Verify: perintah build sukses; ikon tampil di taskbar Windows
-  - Files: `src-tauri/icons/source.svg` (+ hasil generator)
-  - Dependencies: Task 2
-
-- [x] **Task 12b: E2E app asli (WebdriverIO + `tauri-driver`)** · M
-  - Acceptance:
-    - [x] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
-    - [x] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
-    - [x] Test: tidak ada pelanggaran CSP di konsol (event `securitypolicyviolation`) dan `fetch` ke host luar diblokir CSP
-    - [x] Test: jendela terbuka di `/login`; tombol maximize/restore berfungsi dan min/close ada (Windows); ukuran minimum 1280×720 **tidak bisa** diotomasi (resize lewat WebDriver memotong batas OS) → smoke manual Checkpoint D; bahasa yang dipilih bertahan setelah app di-restart
-    - [x] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
-  - Verify: `bun run test:e2e` hijau di Windows
-  - Files: `wdio.conf.ts`, `tests/e2e/*.e2e.ts`, `src-tauri/src/lib.rs` (override data dir khusus debug), `package.json`, `docs/smoke/foundation.md`
-  - Dependencies: Task 9b, 12
-
-- [x] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
-  - Acceptance:
-    - [x] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `test:ui`, `tauri build --no-bundle`, `test:e2e` (Windows & Linux)
-    - [x] `bun run ci:local` menjalankan rangkaian yang sama secara lokal dan gagal di langkah pertama yang gagal
-  - Verify: `bun run ci:local` hijau di Windows; YAML valid (parse; `actionlint` tidak terpasang); workflow baru benar-benar berjalan setelah remote GitHub dibuat
-  - Files: `.github/workflows/ci.yml`, `package.json`
-  - Dependencies: Task 8, 10, 11, 12, 12b
-
-- [x] **Task 14: Checklist smoke + verifikasi akhir** · XS
-  - Acceptance:
-    - [x] `docs/smoke/foundation.md` berisi langkah manual per OS untuk setiap success criteria
-    - [x] Semua success criteria spec diverifikasi di Windows dengan bukti (output perintah); kriteria macOS/Linux ditandai *menunggu remote*
-  - Verify: `bun run ci:local` + checklist smoke Windows
-  - Files: `docs/smoke/foundation.md`, `SPEC.md` (status modul)
-  - Dependencies: Task 13
-
-### ✅ Checkpoint D — Foundation selesai
-- [x] Merge `feat/foundation-ops` → `main`
-- [x] Review bersama; status `foundation` di `SPEC.md` → selesai (Windows) / menunggu verifikasi macOS & Linux
+### Checkpoint D — Modul selesai
+- [ ] Success criteria spec terpenuhi (Windows lokal + CI Linux; macOS lewat pemicu manual); merge ke `main`; status `SPEC.md`

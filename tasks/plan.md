@@ -1,101 +1,76 @@
-# Implementation Plan: foundation
+# Plan — `ffmpeg-build`
 
-> Spec: [SPEC-foundation.md](../SPEC-foundation.md) · Task detail & checklist: [todo.md](todo.md)
+Sumber: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md). Plan modul sebelumnya: [archive/foundation-plan.md](archive/foundation-plan.md).
 
-## Overview
-Membangun kerangka aplikasi desktop ClipForge yang bisa dijalankan, dibangun, dan diuji: Tauri v2 + SvelteKit 3 SPA dengan konvensi error/IPC, SQLite + migrasi, design token, i18n ID/EN, title bar custom, logging + crash report lokal, CSP ketat, kepatuhan lisensi otomatis, dan workflow CI. Diverifikasi di Windows (mesin pengembang); macOS/Linux diverifikasi setelah remote GitHub tersedia.
+## Ringkasan
 
-## Architecture Decisions
-- **Risiko di depan.** Scaffold (Task 2) dikerjakan sebelum konvensi apa pun: SvelteKit 3, Vite 8, Paraglide 3, dan TypeScript 7 semuanya major baru — ketidakcocokan harus ketahuan di hari pertama, bukan setelah 10 task.
-- **Kepatuhan lisensi sejak dependensi pertama** (Task 3), bukan di akhir: setiap task berikutnya langsung terjaga `cargo deny` + `lint:licenses`.
-- **Generator resmi untuk scaffold** (`sv create`, `tauri init`) — file hasil generator tidak dihitung sebagai kode tulisan tangan; konfigurasi SPA & Paraglide dicek ke dokumentasi resmi versi terpasang.
-- **Deteksi locale OS di frontend** (`navigator.languages` di WebView, yang mengikuti bahasa OS) alih-alih crate Rust baru — tanpa dependensi tambahan. Spec diperbarui: unit test parser locale pindah dari Rust ke vitest.
-- **Token drift dijaga test:** vitest membandingkan blok warna `src/app.css` dengan `docs/DESIGN-SYSTEM.md §2`, sehingga dokumen tetap sumber kebenaran.
-- **Override per platform via `tauri.macos.conf.json`** untuk title bar Overlay macOS; `tauri.conf.json` dasar memakai `decorations: false` untuk Windows/Linux.
-- **Git lokal, trunk-based:** commit awal berisi dokumen di `main`; pekerjaan per fase di branch `feat/foundation-<fase>`, di-merge ke `main` setelah checkpoint lolos.
+Dua repo:
 
-## Dependency Graph
+- **`rizkirchm97/clipforge` (private, aplikasi):** dibuat di Task 1 beserta CI bertingkat hemat kuota; lalu skrip pengambil biner + sidecar Tauri (Task 7–8).
+- **`rizkirchm97/clipforge-ffmpeg` (publik, baru):** skrip build FFmpeg 9.0.3 LGPL untuk 4 target, `verify.sh`, dan GitHub Release yang dapat diaudit (Task 2–6).
+
+Irisan vertikal: satu target (Linux x64) dibuat lengkap dulu dari source sampai artefak terverifikasi (Task 3), baru diperluas ke Windows dan macOS. Rilis pertama `ffmpeg-9.0.3-cf1` baru dibuat setelah keempat target hijau.
+
+## Graf ketergantungan
+
 ```mermaid
 flowchart TD
-    T1[1 Repo init] --> T2[2 Scaffold Tauri + SvelteKit]
-    T2 --> T3[3 Kepatuhan lisensi]
-    T3 --> T4[4 AppError + lint]
-    T4 --> T5[5 SQLite + settings]
-    T5 --> T6[6 Bootstrap + IPC + rute]
-    T6 --> T7[7 Token + font]
-    T6 --> T8[8 i18n]
-    T6 --> T9[9 Title bar + jendela]
-    T7 --> T9
-    T8 --> T9b[9b Test UI Playwright]
-    T9 --> T9b
-    T5 --> T10[10 Logging + crash lokal]
-    T9 --> T11[11 CSP + capability]
-    T2 --> T12[12 Ikon placeholder + build]
-    T9b --> T12b[12b E2E tauri-driver]
-    T12 --> T12b
-    T11 --> T13[13 CI workflow + ci:local]
-    T12b --> T13
-    T12 --> T13
-    T8 --> T13
-    T10 --> T13
-    T13 --> T14[14 Smoke + verifikasi akhir]
+    T1[T1 Repo aplikasi + CI bertingkat]
+    T2[T2 Repo publik: source terkunci + fixture]
+    T3[T3 Linux x64: deps + ffmpeg + verify]
+    T4[T4 Windows x64: cross-compile + verify di runner Windows]
+    T5[T5 macOS arm64 + x86_64 + VideoToolbox]
+    T6[T6 Release: artefak, THIRD_PARTY, SHA256SUMS]
+    T7[T7 ffmpeg:fetch + lock checksum]
+    T8[T8 Sidecar externalBin + CI aplikasi]
+    T2 --> T3 --> T4 --> T6
+    T3 --> T5 --> T6
+    T6 --> T7 --> T8
+    T1 --> T8
 ```
 
-## Task List
+## Fase
 
-### Fase 1 — Kerangka (branch `feat/foundation-scaffold`)
-- [x] Task 1: Inisialisasi repo git lokal
-- [x] Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela
-- [x] Task 3: Kepatuhan lisensi otomatis (Rust + npm)
+| Fase | Task | Checkpoint |
+|---|---|---|
+| **1. Repo & fondasi build** | T1 Repo aplikasi + CI bertingkat · T2 Repo publik, source terkunci, fixture uji | **A:** CI Linux aplikasi hijau; repo publik mengunduh & memverifikasi semua source |
+| **2. Satu target lengkap** | T3 Linux x64 | **B:** artefak Linux lolos `verify.sh` (lisensi, dependensi, encoder, uji fungsional) |
+| **3. Semua target + rilis** | T4 Windows · T5 macOS · T6 Release | **C:** Release `ffmpeg-9.0.3-cf1` terbit lengkap; ukuran tercatat |
+| **4. Integrasi aplikasi** | T7 `ffmpeg:fetch` · T8 sidecar + CI | **D:** `tauri build --no-bundle` memuat ffmpeg/ffprobe yang jalan; modul selesai |
 
-### Checkpoint A — Kerangka hidup
-- [x] `bun run tauri dev` membuka jendela; `cargo deny` & `lint:licenses` lolos; review bersama sebelum lanjut
+## Keputusan di plan
 
-### Fase 2 — Konvensi inti (branch `feat/foundation-core`)
-- [x] Task 4: `AppError` + lint workspace
-- [x] Task 5: SQLite + migrasi + settings
-- [x] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
+- **Verifikasi di OS target, build boleh di tempat lain.** Windows di-cross-compile di Ubuntu, tapi `verify.sh` dijalankan di runner `windows-latest` atas artefak itu (exe harus benar-benar jalan di Windows).
+- **Fixture H.264 untuk uji mux** (`sample.h264`) dibuat saat CI di runner Ubuntu memakai `ffmpeg` dari paket distro (build GPL) **hanya sebagai alat uji**, lalu diteruskan sebagai artefak ke job Windows/macOS. Alat itu tidak pernah dirilis atau di-link; isi fixture sintetis (`testsrc`).
+- **Iterasi lokal Linux lewat WSL (Ubuntu 26.04)** untuk mempercepat debug resep build; sumber kebenaran tetap runner `ubuntu-22.04` (glibc 2.35).
+- **Rilis hanya lewat `workflow_dispatch` / tag `ffmpeg-*`**; push biasa hanya build + verify (repo publik: tanpa batas kuota).
 
-### Checkpoint B — Konvensi inti
-- [x] Semua test Rust & vitest hijau; app membuka rute `login` dari hasil bootstrap
+## Aturan eksekusi build
 
-### Fase 3 — Tampilan & bahasa (branch `feat/foundation-ui`)
-- [x] Task 7: Design token + font + tanpa kilatan putih
-- [x] Task 8: i18n ID/EN (Paraglide)
-- [x] Task 9: Title bar custom + aturan jendela
-- [x] Task 9b: Test UI Playwright + `mockIPC` (screenshot untuk review visual)
-
-### Checkpoint C — Visual (Windows)
-- [x] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
-
-### Fase 4 — Operasional & rilis lokal (branch `feat/foundation-ops`)
-- [x] Task 10: Logging berotasi + crash report lokal
-- [x] Task 11: CSP + capability minimal
-- [x] Task 12: Ikon placeholder + `tauri build`
-- [x] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)
-- [x] Task 13: Workflow CI 3 OS + skrip `ci:local`
-- [x] Task 14: Checklist smoke + verifikasi seluruh success criteria
-
-### Checkpoint D — Foundation selesai
-- [x] Semua success criteria `SPEC-foundation.md` terpenuhi di Windows; kriteria macOS/Linux ditandai *menunggu remote*; review sebelum modul berikutnya
+Sama dengan modul foundation: satu commit per task di branch `feat/ffmpeg-build-*` (repo aplikasi) atau langsung bertahap di repo publik sebelum ada rilis, berhenti di setiap checkpoint, merge ke `main` dengan `--no-ff` setelah review. **Membuat repo GitHub dan push dikonfirmasi tepat sebelum dijalankan.**
 
 ## Risks and Mitigations
+
 | Risiko | Dampak | Mitigasi |
 |---|---|---|
-| TypeScript 7 (native) belum didukung `svelte-check` / plugin Vite | Tinggi | Cek di Task 2; bila gagal, pin TypeScript ke major terakhir yang didukung `svelte-check` dan catat di spec |
-| SvelteKit 3 / Paraglide 3 berubah dari pola yang dikenal | Sedang | Ikuti dokumentasi resmi versi terpasang (source-driven), bukan ingatan |
-| Kilatan putih WebView2 sebelum CSS termuat | Sedang | `backgroundColor` jendela di `tauri.conf.json` + `background` inline di `app.html` |
-| `decorations: false` di Windows mengurangi perilaku native (resize, shadow) | Sedang | Uji resize dari tepi & bayangan jendela di Checkpoint C; Snap Layouts sudah diterima hilang |
-| macOS & Linux tidak bisa diverifikasi tanpa remote/mesin | Tinggi | Workflow CI siap; kriteria 3 OS ditandai *menunggu remote*, bukan dicentang |
-| Transitive dependency dengan lisensi baru (mis. MPL) | Sedang | `cargo deny` per-crate exception; `lint:licenses` allowlist eksplisit; gagal = berhenti & tanya |
+| **Proteksi branch tidak tersedia untuk repo private di GitHub Free** | Sedang | Diverifikasi di Task 1; bila tidak tersedia, `main` dijaga lewat disiplin lokal (merge hanya di checkpoint) + CI; dicatat di spec |
+| Cross-compile mingw untuk dependensi (HarfBuzz/meson, libvpl/cmake) gagal | Tinggi | Pola BtbN/media-autobuild sebagai referensi; resep per dependensi terisolasi; Linux dulu agar resep dasar sudah teruji |
+| `--disable-autodetect` membuat fitur OS (MF, VideoToolbox) tidak aktif tanpa flag eksplisit | Sedang | Encoder wajib dicek `verify.sh` di setiap target |
+| Ukuran > 80 MB | Rendah | `--disable-debug`, strip, matikan komponen tak terpakai (`--disable-filters` + enable seperlunya) bila perlu; penyimpangan ditanyakan |
+| Biner macOS x86_64 dibuat di runner Intel yang langka/lambat | Sedang | Cross-compile x86_64 dari runner arm64 (`-arch x86_64`), verifikasi lewat Rosetta di runner arm64 |
+| Kuota CI aplikasi (private) terkuras oleh percobaan Task 8 | Sedang | Iterasi pakai `ci:local` di Windows; macOS di repo aplikasi hanya dipicu manual |
 
-## Parallelization
-Pengembang tunggal → berurutan. Bila ada sesi paralel: Task 7, 8, dan 10 independen setelah Task 6 (Task 9 menunggu Task 7).
+## Checkpoint
 
-## Aturan Eksekusi Build (disetujui 2026-12-10)
-- **Commit:** satu commit Conventional Commits per task di branch fase `feat/foundation-*`, dibuat setelah verifikasi task lolos. Merge ke `main` hanya di checkpoint setelah review. Tidak ada push (repo lokal).
-- **Ritme:** task dikerjakan berurutan; berhenti untuk review di Checkpoint A, B, C (review visual), dan D.
-- **Versi aplikasi:** `0.1.0` di `package.json`, `src-tauri/Cargo.toml`, dan `tauri.conf.json`; badge login membaca versi asli (`v0.1 • Local Engine`); naik ke `1.0.0` saat rilis berbayar.
+### Checkpoint A — Repo & source siap
+- [ ] CI Linux aplikasi hijau di GitHub; macOS dicoba sekali lewat pemicu manual
+- [ ] Repo publik: semua source terunduh dengan SHA256 cocok; checksum salah membuat build gagal
 
-## Open Questions
-Tidak ada.
+### Checkpoint B — Linux x64 lengkap
+- [ ] `verify.sh` hijau di `ubuntu-22.04`; review artefak & `buildconf`
+
+### Checkpoint C — Release
+- [ ] Release `ffmpeg-9.0.3-cf1` lengkap (8 biner + source + THIRD_PARTY + buildconf + SHA256SUMS); ukuran ≤ 80 MB per target
+
+### Checkpoint D — Modul selesai
+- [ ] Success criteria `SPEC-ffmpeg-build.md` terpenuhi; merge ke `main`
