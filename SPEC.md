@@ -15,7 +15,7 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
 | Module id | Tanggung jawab | Bergantung pada | Repo | Status |
 |---|---|---|---|---|
 | `foundation` | Workspace, shell Tauri, SvelteKit SPA, design token, i18n ID/EN, SQLite + migrasi, konvensi error/IPC, logging + crash report opt-in, CI | — | desktop | selesai (Windows); macOS & Linux menunggu CI |
-| `ffmpeg-build` | Pipeline CI biner `ffmpeg`/`ffprobe` LGPL 3 OS + source & atribusi | — | desktop | — |
+| `ffmpeg-build` | Pipeline CI biner `ffmpeg`/`ffprobe` LGPL 3 OS + source & atribusi | — | **clipforge-ffmpeg (publik)** + pengunduh/checksum di desktop | berikutnya |
 | `license-server` | Axum: akun, OAuth Google, verifikasi email, reset password, registri 2 perangkat, sertifikat Ed25519 (`kid`), webhook Xendit/Midtrans, refresh, `POST /crash` (crash report opt-in) | — | **clipforge-server (terpisah)** | — |
 | `licensing` | Login, keyring, verifikasi sertifikat, refresh 30 hari, grace, mode terkunci, lepas perangkat | foundation, license-server | desktop | — |
 | `hardware-profiler` | CPU/RAM, uji encode encoder, backend GPU AI, profil eksekusi, ukuran pool rayon | foundation, ffmpeg-build | desktop | — |
@@ -45,3 +45,5 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
 - OAuth v1: Google saja.
 - OS minimum: Windows 10 22H2+, macOS 12+ (Apple Silicon & Intel), Ubuntu 22.04+ / Fedora 40+.
 - Semua dependensi (Rust & npm) wajib berlisensi permisif; dicek otomatis di CI.
+- **GitHub (diputuskan 2026-12-10):** semua repo di akun `rizkirchm97`. `clipforge` (aplikasi) dan `clipforge-server` **private**; `clipforge-ffmpeg` **publik** (hanya skrip build FFmpeg LGPL: Actions gratis tanpa batas di 3 OS sekaligus memenuhi kewajiban source LGPL). Biner FFmpeg diunduh dari GitHub Releases `clipforge-ffmpeg` dengan SHA256 yang dikunci di repo aplikasi. `clipforge-server` berada di `C:\JAWA\hustle\clipforge-server`.
+- **CI hemat kuota (repo private, GitHub Free 2.000 menit/bulan; Windows 2×, macOS 10×):** bertingkat per event — push ke branch fitur: Linux; PR ke `main`: Linux + Windows; merge ke `main` atau dipicu manual: + macOS jalur ringan (tanpa E2E & build rilis). Semua run memakai cache Rust/bun, membatalkan run lama, dan dilewati bila yang berubah hanya dokumen. Windows tetap dicek lokal dengan `bun run ci:local`.
