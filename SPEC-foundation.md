@@ -198,6 +198,8 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 - **Never:** dependensi GPL/AGPL/SSPL/non-komersial; commit secret, key, atau `.env`; `backdrop-filter` di UI; memuat font/skrip dari CDN (app harus jalan offline); mengirim data media/transkrip ke server mana pun; `unwrap()` di kode non-test.
 
 ## Success Criteria
+> Status 2026-12-10: diverifikasi di **Windows** kecuali drag & batas 1280×720 (manual, Checkpoint D); macOS/Linux **menunggu remote**. Rincian per OS: `docs/smoke/foundation.md`.
+
 - [ ] `bun run tauri dev` membuka jendela bertema Pro-Studio Dark di Windows, macOS, dan Linux; rute awal `login` tampil tanpa kilatan putih.
 - [ ] Jendela tidak bisa diperkecil di bawah 1280×720.
 - [ ] Title bar custom berfungsi di Windows dan macOS: drag memindahkan jendela, double-click maximize/restore, tombol min/max/close (Windows) dan traffic lights (macOS) bekerja, tidak ada title bar native yang tampil. Linux memakai dekorasi native (resize/snap/tema GTK dari OS), top bar 48px tetap tampil di bawahnya tanpa tombol jendela sendiri.

@@ -74,7 +74,7 @@ flowchart TD
 - [x] Task 12: Ikon placeholder + `tauri build`
 - [x] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)
 - [x] Task 13: Workflow CI 3 OS + skrip `ci:local`
-- [ ] Task 14: Checklist smoke + verifikasi seluruh success criteria
+- [x] Task 14: Checklist smoke + verifikasi seluruh success criteria
 
 ### Checkpoint D — Foundation selesai
 - [ ] Semua success criteria `SPEC-foundation.md` terpenuhi di Windows; kriteria macOS/Linux ditandai *menunggu remote*; review sebelum modul berikutnya

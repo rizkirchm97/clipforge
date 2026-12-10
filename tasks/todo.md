@@ -164,10 +164,10 @@
   - Files: `.github/workflows/ci.yml`, `package.json`
   - Dependencies: Task 8, 10, 11, 12, 12b
 
-- [ ] **Task 14: Checklist smoke + verifikasi akhir** · XS
+- [x] **Task 14: Checklist smoke + verifikasi akhir** · XS
   - Acceptance:
-    - [ ] `docs/smoke/foundation.md` berisi langkah manual per OS untuk setiap success criteria
-    - [ ] Semua success criteria spec diverifikasi di Windows dengan bukti (output perintah); kriteria macOS/Linux ditandai *menunggu remote*
+    - [x] `docs/smoke/foundation.md` berisi langkah manual per OS untuk setiap success criteria
+    - [x] Semua success criteria spec diverifikasi di Windows dengan bukti (output perintah); kriteria macOS/Linux ditandai *menunggu remote*
   - Verify: `bun run ci:local` + checklist smoke Windows
   - Files: `docs/smoke/foundation.md`, `SPEC.md` (status modul)
   - Dependencies: Task 13
