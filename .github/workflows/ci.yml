@@ -31,6 +31,8 @@ jobs:
     env:
       CLIPFORGE_DATA_DIR: ${{ github.workspace }}/../e2e-data
       CI_PROFILE: ${{ startsWith(matrix.os, 'macos') && 'light' || 'full' }}
+      # WebView2 on the hosted Windows runner never opens its DevTools port; run E2E locally there.
+      CI_SKIP_E2E: ${{ startsWith(matrix.os, 'windows') && '1' || '' }}
     steps:
       - uses: actions/checkout@v6
 
@@ -53,7 +55,7 @@ jobs:
       # Built from crates.io source: install-action has no tauri-driver and falls back to a
       # third-party prebuilt binary (QuickInstall).
       - name: tauri-driver
-        if: env.CI_PROFILE == 'full'
+        if: env.CI_PROFILE == 'full' && env.CI_SKIP_E2E == ''
         run: cargo install --locked tauri-driver@2.2.0
 
       - uses: oven-sh/setup-bun@v2

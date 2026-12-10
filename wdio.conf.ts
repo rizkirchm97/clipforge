@@ -18,9 +18,6 @@ if (process.platform === 'darwin') {
 const dataDir =
 	process.env.CLIPFORGE_DATA_DIR ?? mkdtempSync(path.join(tmpdir(), 'clipforge-e2e-'));
 process.env.CLIPFORGE_DATA_DIR = dataDir;
-// Keep WebView2's profile (where msedgedriver looks for DevToolsActivePort) inside the temp data dir.
-if (process.platform === 'win32')
-	process.env.WEBVIEW2_USER_DATA_FOLDER = path.join(dataDir, 'webview2');
 const isWindows = process.platform === 'win32';
 const app = path.resolve('target/debug', isWindows ? 'clipforge.exe' : 'clipforge');
 

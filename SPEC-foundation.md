@@ -233,6 +233,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 20. **Allowlist lisensi npm** ditambah `Zlib` dan `PSF-2.0` (permisif); `@promptbook/utils` (CC-BY-4.0, dependensi WebdriverIO, tidak ikut ke app) dikecualikan.
 21. **Semua Tauri command `async` dan isinya dibungkus `guard(...)`** (disetujui 2026-12-10). Command sinkron berjalan di thread utama WebView2: panic di sana meng-abort seluruh app. Di command async tanpa `guard`, panic memutus IPC, JS Tauri mengulang lewat jalur cadangan (command jalan dua kali) lalu menggantung. Dengan `guard`, panic → `AppError::Internal` (`code: "internal"`), laporan crash tetap ditulis hook, app tetap hidup. Berlaku untuk semua modul berikutnya.
 22. **Ukuran minimum jendela 1024×640** (disetujui 2026-12-10). Di laptop 1920×1200 @150% (logis 1280×800) batas lama 1280×720 sama dengan lebar layar sehingga jendela tidak bisa di-resize, dan di 1080p @150% lebih tinggi dari area kerja (1280×688). Resize Windows tanpa dekorasi lewat bingkai bayangan ±8 px **di luar** tepi terlihat (hit-test OS terverifikasi).
+23. **E2E di CI (2026-12-11):** WebView2 di runner Windows GitHub tidak pernah membuka port DevTools (`DevToolsActivePort file doesn't exist`, tauri-apps/tauri#10670; satu percobaan perbaikan gagal), jadi CI Windows memakai `CI_SKIP_E2E=1`. E2E tetap jalan di CI Linux dan wajib lolos lewat `bun run ci:local` di Windows lokal pada setiap checkpoint.
 
 ## Open Questions
 Tidak ada.

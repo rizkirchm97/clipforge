@@ -23,8 +23,11 @@ const steps: [name: string, cmd: string][] = [
 					`bun run test:ui${process.env.CI && process.platform !== 'win32' ? ' --update-snapshots=missing' : ''}`
 				],
 				['release build', 'bun run tauri build --no-bundle'],
-				// macOS has no WebDriver for WKWebView.
-				...(process.platform === 'darwin' ? [] : [['e2e', 'bun run test:e2e']])
+				// macOS has no WebDriver for WKWebView. CI_SKIP_E2E: the GitHub Windows runner's WebView2
+				// never opens its DevTools port (tauri-apps/tauri#10670); Windows E2E runs locally instead.
+				...(process.platform === 'darwin' || process.env.CI_SKIP_E2E
+					? []
+					: [['e2e', 'bun run test:e2e']])
 			] as [string, string][]))
 ];
 
