@@ -15,6 +15,8 @@ use crate::AppError;
 /// Daily `clipforge.<date>.log` files, last 7 kept. Level from `CLIPFORGE_LOG` (default `info`).
 /// The returned guard flushes buffered lines on drop: keep it alive for the whole app.
 pub fn init(log_dir: &Path) -> Result<WorkerGuard, AppError> {
+    // The appender prunes old files before it creates the folder, which prints an error on first run.
+    std::fs::create_dir_all(log_dir)?;
     let appender = RollingFileAppender::builder()
         .rotation(Rotation::DAILY)
         .filename_prefix("clipforge")
