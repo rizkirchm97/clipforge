@@ -44,7 +44,7 @@ flowchart TD
 - [x] Task 3: Kepatuhan lisensi otomatis (Rust + npm)
 
 ### Checkpoint A — Kerangka hidup
-- [ ] `bun run tauri dev` membuka jendela; `cargo deny` & `lint:licenses` lolos; review bersama sebelum lanjut
+- [x] `bun run tauri dev` membuka jendela; `cargo deny` & `lint:licenses` lolos; review bersama sebelum lanjut
 
 ### Fase 2 — Konvensi inti (branch `feat/foundation-core`)
 - [ ] Task 4: `AppError` + lint workspace

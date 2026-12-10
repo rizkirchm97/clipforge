@@ -32,8 +32,8 @@
   - Dependencies: Task 2
 
 ### ✅ Checkpoint A — Kerangka hidup
-- [ ] Jendela terbuka via `bun run tauri dev`; semua perintah Task 2–3 hijau
-- [ ] Merge `feat/foundation-scaffold` → `main` (`--no-ff`); review bersama sebelum Fase 2
+- [x] Jendela terbuka via `bun run tauri dev`; semua perintah Task 2–3 hijau
+- [x] Merge `feat/foundation-scaffold` → `main` (`--no-ff`); review bersama sebelum Fase 2
 
 ## Fase 2 — Konvensi inti (`feat/foundation-core`)
 
