@@ -67,8 +67,8 @@
   - Dependencies: Task 5
 
 ### ✅ Checkpoint B — Konvensi inti
-- [ ] `cargo test --workspace`, `cargo clippy … -D warnings`, `bun run test`, `bun run check` hijau
-- [ ] App membuka `/login` dari hasil bootstrap; merge `feat/foundation-core` → `main`
+- [x] `cargo test --workspace`, `cargo clippy … -D warnings`, `bun run test`, `bun run check` hijau
+- [x] App membuka `/login` dari hasil bootstrap; merge `feat/foundation-core` → `main`
 
 ## Fase 3 — Tampilan & bahasa (`feat/foundation-ui`)
 

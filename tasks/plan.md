@@ -57,7 +57,7 @@ flowchart TD
 - [x] Task 6: `app_bootstrap` + wrapper IPC + rute placeholder
 
 ### Checkpoint B — Konvensi inti
-- [ ] Semua test Rust & vitest hijau; app membuka rute `login` dari hasil bootstrap
+- [x] Semua test Rust & vitest hijau; app membuka rute `login` dari hasil bootstrap
 
 ### Fase 3 — Tampilan & bahasa (branch `feat/foundation-ui`)
 - [ ] Task 7: Design token + font + tanpa kilatan putih
