@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"app": {
+		"windows": [
+			{
+				"label": "main",
+				"title": "ClipForge",
+				"width": 1440,
+				"height": 900,
+				"minWidth": 1280,
+				"minHeight": 720,
+				"backgroundColor": "#09090b",
+				"decorations": false
+			}
+		]
+	}
+}

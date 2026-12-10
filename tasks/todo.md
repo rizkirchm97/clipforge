@@ -92,7 +92,7 @@
   - Dependencies: Task 6
   - Catatan: perbarui tabel Testing Strategy di `SPEC-foundation.md` (parser locale pindah ke vitest)
 
-- [ ] **Task 9: Title bar custom + aturan jendela** · M
+- [x] **Task 9: Title bar custom + aturan jendela** · M
   - Acceptance:
     - [ ] Jendela 1440×900, minimum 1280×720; Windows `decorations: false` (via `tauri.windows.conf.json`), Linux dekorasi native; macOS via `tauri.macos.conf.json` `titleBarStyle: "Overlay"` + judul tersembunyi
     - [ ] `TitleBar.svelte` 48 px di layout: area drag, double-click maximize/restore, tombol min/max-restore/close (hanya Windows, ≥ 44×32 px, `aria-label` i18n, close hover `danger`), padding kiri untuk traffic lights (macOS)

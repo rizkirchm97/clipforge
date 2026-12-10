@@ -12,5 +12,9 @@
 	"error_io": "Could not read or write a file on this device.",
 	"error_db": "The local database cannot be accessed.",
 	"error_db_migration": "The local database could not be upgraded to the latest version.",
-	"error_invalid_setting": "A setting has an invalid value."
+	"error_invalid_setting": "A setting has an invalid value.",
+	"window_minimize": "Minimize",
+	"window_maximize": "Maximize",
+	"window_restore": "Restore",
+	"window_close": "Close"
 }

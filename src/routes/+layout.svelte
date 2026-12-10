@@ -6,6 +6,7 @@
 	import { goto } from '$app/navigation';
 	import { appBootstrap, toAppError, type AppError } from '#lib/ipc.js';
 	import { initLocale, useDetectedLocale } from '#lib/locale.js';
+	import TitleBar from '#lib/components/TitleBar.svelte';
 	import StartupFailure from '#lib/components/StartupFailure.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -27,8 +28,13 @@
 	});
 </script>
 
-{#if failure}
-	<StartupFailure error={failure} />
-{:else if ready}
-	{@render children()}
-{/if}
+<div class="flex h-screen flex-col overflow-hidden">
+	<TitleBar />
+	<div class="min-h-0 flex-1 overflow-auto">
+		{#if failure}
+			<StartupFailure error={failure} />
+		{:else if ready}
+			{@render children()}
+		{/if}
+	</div>
+</div>

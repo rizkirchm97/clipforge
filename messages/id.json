@@ -12,5 +12,9 @@
 	"error_io": "File di perangkat ini tidak dapat dibaca atau ditulis.",
 	"error_db": "Database lokal tidak dapat diakses.",
 	"error_db_migration": "Database lokal gagal diperbarui ke versi terbaru.",
-	"error_invalid_setting": "Nilai pengaturan tidak valid."
+	"error_invalid_setting": "Nilai pengaturan tidak valid.",
+	"window_minimize": "Perkecil",
+	"window_maximize": "Perbesar",
+	"window_restore": "Pulihkan",
+	"window_close": "Tutup"
 }
