@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux system packages (WebKitGTK, WebDriver, virtual display)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev \
+            patchelf webkit2gtk-driver xvfb
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Rust tools (cargo-deny, tauri-driver)
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,tauri-driver@2.2.0
+
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+
+      - name: CI gate
+        if: runner.os != 'Linux'
+        run: bun run ci:local
+      - name: CI gate (virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum bun run ci:local
+
+      # Screenshot baselines exist for Windows only so far; commit the ones generated here.
+      - name: Upload new screenshot baselines
+        if: always() && runner.os != 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-baselines-${{ matrix.os }}
+          path: tests/ui/app.spec.ts-snapshots/
+          if-no-files-found: ignore

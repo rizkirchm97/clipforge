@@ -156,11 +156,11 @@
   - Files: `wdio.conf.ts`, `tests/e2e/*.e2e.ts`, `src-tauri/src/lib.rs` (override data dir khusus debug), `package.json`, `docs/smoke/foundation.md`
   - Dependencies: Task 9b, 12
 
-- [ ] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
+- [x] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
   - Acceptance:
-    - [ ] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `test:ui`, `tauri build --no-bundle`, `test:e2e` (Windows & Linux)
-    - [ ] `bun run ci:local` menjalankan rangkaian yang sama secara lokal dan gagal di langkah pertama yang gagal
-  - Verify: `bun run ci:local` hijau di Windows; YAML valid (`actionlint` bila tersedia)
+    - [x] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `test:ui`, `tauri build --no-bundle`, `test:e2e` (Windows & Linux)
+    - [x] `bun run ci:local` menjalankan rangkaian yang sama secara lokal dan gagal di langkah pertama yang gagal
+  - Verify: `bun run ci:local` hijau di Windows; YAML valid (parse; `actionlint` tidak terpasang); workflow baru benar-benar berjalan setelah remote GitHub dibuat
   - Files: `.github/workflows/ci.yml`, `package.json`
   - Dependencies: Task 8, 10, 11, 12, 12b
 

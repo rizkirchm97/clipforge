@@ -73,7 +73,7 @@ flowchart TD
 - [x] Task 11: CSP + capability minimal
 - [x] Task 12: Ikon placeholder + `tauri build`
 - [x] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)
-- [ ] Task 13: Workflow CI 3 OS + skrip `ci:local`
+- [x] Task 13: Workflow CI 3 OS + skrip `ci:local`
 - [ ] Task 14: Checklist smoke + verifikasi seluruh success criteria
 
 ### Checkpoint D — Foundation selesai

@@ -17,6 +17,7 @@
 		"test:unit": "vitest",
 		"test": "vitest --run",
 		"test:ui": "playwright test",
+		"ci:local": "bun scripts/ci.ts",
 		"test:e2e": "tauri build --debug --no-bundle && wdio run wdio.conf.ts",
 		"lint": "prettier --check .",
 		"format": "prettier --write .",
