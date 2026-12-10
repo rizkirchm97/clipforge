@@ -101,8 +101,19 @@
   - Files: `src/lib/components/TitleBar.svelte`, `src/routes/+layout.svelte`, `src-tauri/tauri.conf.json`, `src-tauri/tauri.macos.conf.json`, `src-tauri/capabilities/default.json`
   - Dependencies: Task 7
 
+- [ ] **Task 9b: Test UI Playwright + `mockIPC`** · S
+  - Acceptance:
+    - [ ] `@playwright/test` (dev) + `playwright.config.ts`: `webServer` = `vite build && vite preview`, Chromium saja (WebView2 & WebKitGTK diuji di E2E)
+    - [ ] Mock IPC lewat `@tauri-apps/api/mocks` diinjeksi sebelum app jalan (`addInitScript`); tanpa mengubah kode produksi
+    - [ ] Test: bootstrap → `/login`; bootstrap error → layar "Gagal memulai" dengan kode error; ganti bahasa ID↔EN mengubah teks & memanggil `set_locale`; latar `canvas` + font Plus Jakarta Sans terpakai
+    - [ ] Screenshot regression (`toHaveScreenshot`) untuk login, gagal-start, title bar; baseline per OS di-commit
+    - [ ] Script `bun run test:ui`; lisensi tetap lolos `lint:licenses`
+  - Verify: `bun run test:ui` hijau; screenshot dilampirkan untuk Checkpoint C
+  - Files: `playwright.config.ts`, `tests/ui/*.spec.ts`, `tests/ui/mock-ipc.ts`, `package.json`
+  - Dependencies: Task 8, 9
+
 ### ✅ Checkpoint C — Visual (Windows)
-- [ ] Review visual bersama: tema, tipografi, title bar, ganti bahasa
+- [ ] Review visual bersama dari screenshot test UI: tema, tipografi, title bar, ganti bahasa
 - [ ] Merge `feat/foundation-ui` → `main`
 
 ## Fase 4 — Operasional & rilis lokal (`feat/foundation-ops`)
@@ -133,13 +144,23 @@
   - Files: `src-tauri/icons/source.svg` (+ hasil generator)
   - Dependencies: Task 2
 
+- [ ] **Task 12b: E2E app asli (WebdriverIO + `tauri-driver`)** · M
+  - Acceptance:
+    - [ ] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
+    - [ ] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
+    - [ ] Test: jendela terbuka di `/login`; ukuran tidak bisa < 1280×720; tombol min/max/close berfungsi (Windows); bahasa yang dipilih bertahan setelah app di-restart
+    - [ ] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
+  - Verify: `bun run test:e2e` hijau di Windows
+  - Files: `wdio.conf.ts`, `tests/e2e/*.spec.ts`, `package.json`, `docs/smoke/foundation.md`
+  - Dependencies: Task 9b, 12
+
 - [ ] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
   - Acceptance:
-    - [ ] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `tauri build --no-bundle`
+    - [ ] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `test:ui`, `tauri build --no-bundle`, `test:e2e` (Windows & Linux)
     - [ ] `bun run ci:local` menjalankan rangkaian yang sama secara lokal dan gagal di langkah pertama yang gagal
   - Verify: `bun run ci:local` hijau di Windows; YAML valid (`actionlint` bila tersedia)
   - Files: `.github/workflows/ci.yml`, `package.json`
-  - Dependencies: Task 8, 10, 11, 12
+  - Dependencies: Task 8, 10, 11, 12, 12b
 
 - [ ] **Task 14: Checklist smoke + verifikasi akhir** · XS
   - Acceptance:
