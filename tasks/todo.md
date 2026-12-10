@@ -4,16 +4,17 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
 
 ## Fase 1 — Repo & fondasi build
 
-- [ ] **Task 1: Repo aplikasi private + CI bertingkat** · S
+- [x] **Task 1: Repo aplikasi private + CI bertingkat** · S
   - Acceptance:
-    - [ ] (Konfirmasi dulu) `gh repo create rizkirchm97/clipforge --private`, remote `origin`, push `main`
-    - [ ] Proteksi `main` (wajib CI, tanpa push langsung/force-push) — bila GitHub Free menolak untuk repo private, catat di `SPEC.md` dan pakai disiplin lokal
-    - [ ] `ci.yml` bertingkat: `push` ke branch selain `main` → Linux; `pull_request` ke `main` → Linux + Windows; `push` ke `main` / `workflow_dispatch` → + macOS jalur ringan; `paths-ignore` untuk `**/*.md`, `docs/**`; cache Rust + bun; `concurrency` cancel
-    - [ ] `scripts/ci.ts` mendukung jalur ringan (`CI_PROFILE=light`: tanpa Playwright, build rilis, E2E)
-    - [ ] Baseline screenshot Playwright Linux dihasilkan CI lalu di-commit
+    - [x] (Konfirmasi dulu) `gh repo create rizkirchm97/clipforge --private`, remote `origin`, push `main`
+    - [x] Proteksi `main` (wajib CI, tanpa push langsung/force-push) — bila GitHub Free menolak untuk repo private, catat di `SPEC.md` dan pakai disiplin lokal
+    - [x] `ci.yml` bertingkat: `push` ke branch selain `main` → Linux; `pull_request` ke `main` → Linux + Windows; `push` ke `main` / `workflow_dispatch` → + macOS jalur ringan; `paths-ignore` untuk `**/*.md`, `docs/**`; cache Rust + bun; `concurrency` cancel
+    - [x] `scripts/ci.ts` mendukung jalur ringan (`CI_PROFILE=light`: tanpa Playwright, build rilis, E2E)
+    - [x] Baseline screenshot Playwright Linux dihasilkan CI lalu di-commit
   - Verify: run CI Linux hijau di GitHub; satu run macOS manual hijau; `bun run ci:local` tetap hijau
   - Files: `.github/workflows/ci.yml`, `scripts/ci.ts`, `SPEC.md`, `tests/ui/app.spec.ts-snapshots/*-linux.png`
   - Dependencies: —
+  - Catatan: repo dibuat **publik** oleh pemilik (bukan private); format hash SHA-256 (riwayat lokal dikonversi, isi tiap commit identik); proteksi `main`: wajib check `ubuntu-22.04` + `windows-latest`, tanpa force-push/hapus; admin tetap bisa push merge checkpoint. E2E di CI Windows dilewati (`CI_SKIP_E2E`, lihat SPEC-foundation #23). Run 3 OS hijau: 48670823615.
 
 - [ ] **Task 2: Repo publik `clipforge-ffmpeg` — source terkunci + fixture** · M
   - Acceptance:
@@ -28,7 +29,7 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
   - Dependencies: —
 
 ### Checkpoint A — Repo & source siap
-- [ ] CI Linux aplikasi hijau; macOS manual sekali hijau
+- [x] CI Linux aplikasi hijau; macOS manual sekali hijau
 - [ ] Repo publik memverifikasi semua source
 
 ## Fase 2 — Satu target lengkap
