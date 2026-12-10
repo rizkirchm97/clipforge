@@ -46,10 +46,15 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
 
-      - name: Rust tools
+      - name: cargo-deny
         uses: taiki-e/install-action@v2
         with:
-          tool: ${{ runner.os == 'macOS' && 'cargo-deny' || 'cargo-deny,tauri-driver@2.2.0' }}
+          tool: cargo-deny
+      # Built from crates.io source: install-action has no tauri-driver and falls back to a
+      # third-party prebuilt binary (QuickInstall).
+      - name: tauri-driver
+        if: env.CI_PROFILE == 'full'
+        run: cargo install --locked tauri-driver@2.2.0
 
       - uses: oven-sh/setup-bun@v2
       - uses: actions/cache@v4
