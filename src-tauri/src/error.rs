@@ -18,6 +18,15 @@ pub enum AppError {
     /// Startup failed earlier; replays the original error's code and message.
     #[error("{message}")]
     Startup { code: &'static str, message: String },
+    /// A command panicked; details are in the crash report, not sent to the frontend.
+    #[error("internal error")]
+    Internal,
+}
+
+/// Wraps every command body. Without it a panicking command never answers: the IPC request
+/// drops, Tauri's JS retries over its fallback channel (running the command twice), then hangs.
+pub fn guard<T>(body: impl FnOnce() -> Result<T, AppError>) -> Result<T, AppError> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(body)).unwrap_or(Err(AppError::Internal))
 }
 
 impl AppError {
@@ -28,6 +37,7 @@ impl AppError {
             Self::Migration(_) => "db_migration",
             Self::InvalidSetting(_) => "invalid_setting",
             Self::Startup { code, .. } => code,
+            Self::Internal => "internal",
         }
     }
 }
@@ -47,6 +57,13 @@ mod tests {
 
     fn json(err: &AppError) -> serde_json::Value {
         serde_json::to_value(err).unwrap()
+    }
+
+    #[test]
+    fn guard_turns_a_panic_into_an_internal_error() {
+        let err = guard::<()>(|| panic!("boom")).unwrap_err();
+        assert_eq!(err.code(), "internal");
+        assert_eq!(guard(|| Ok(7)).unwrap(), 7);
     }
 
     #[test]

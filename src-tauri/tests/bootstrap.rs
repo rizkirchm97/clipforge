@@ -62,3 +62,14 @@ fn set_locale_persists_supported_locales_only() {
     assert_eq!(err.code(), "invalid_setting");
     assert_eq!(state.bootstrap().unwrap().locale.as_deref(), Some("id"));
 }
+
+#[test]
+fn crash_report_opt_in_is_persisted() {
+    let tmp = TempDir::new("boot-optin");
+    let state = AppState::init(&tmp.0);
+
+    state.set_crash_report_opt_in(true).unwrap();
+    assert!(state.bootstrap().unwrap().crash_report_opt_in);
+    state.set_crash_report_opt_in(false).unwrap();
+    assert!(!state.bootstrap().unwrap().crash_report_opt_in);
+}

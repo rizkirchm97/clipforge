@@ -7,8 +7,8 @@
 				"title": "ClipForge",
 				"width": 1440,
 				"height": 900,
-				"minWidth": 1280,
-				"minHeight": 720,
+				"minWidth": 1024,
+				"minHeight": 640,
 				"backgroundColor": "#09090b",
 				"decorations": false
 			}

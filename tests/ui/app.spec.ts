@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { LOG_DIR } from './fixtures';
 import type { Call, Scenario } from './mock-ipc';
 
 async function open(page: Page, scenario: Scenario = {}) {
@@ -63,6 +64,19 @@ test('a failed startup shows the error screen instead of the app', async ({ page
 	await expect(alert).toContainText('The local database cannot be accessed.');
 	await expect(alert).toContainText('Error code: db');
 	await expect(page.getByRole('heading', { name: 'Sign in' })).toHaveCount(0);
+});
+
+test('the startup failure screen shows and opens the log folder', async ({ page }) => {
+	await open(page, { bootstrapError: { code: 'db', message: 'database error: disk I/O error' } });
+
+	const alert = page.getByRole('alert');
+	await expect(alert).toContainText('Logs are saved in:');
+	await expect(alert).toContainText(LOG_DIR);
+	await alert.getByRole('button', { name: 'Open log folder' }).click();
+
+	await expect
+		.poll(() => calls(page, 'plugin:opener|open_path'))
+		.toEqual([{ cmd: 'plugin:opener|open_path', payload: { path: LOG_DIR } }]);
 });
 
 test('design tokens and self-hosted fonts are applied', async ({ page }) => {

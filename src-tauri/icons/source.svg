@@ -1,0 +1,7 @@
+<!-- Placeholder app icon (DESIGN-SYSTEM §9): replace this one file with the final mark in the
+     release module, then run `bun run tauri icon src-tauri/icons/source.svg`. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#4f46e5"/>
+  <path d="M512 232 L792 512 L512 792 L232 512 Z" fill="#fafafa"/>
+  <path d="M512 392 L632 512 L512 632 L392 512 Z" fill="#4f46e5"/>
+</svg>

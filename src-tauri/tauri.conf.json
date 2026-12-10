@@ -16,13 +16,42 @@
 				"title": "ClipForge",
 				"width": 1440,
 				"height": 900,
-				"minWidth": 1280,
-				"minHeight": 720,
+				"minWidth": 1024,
+				"minHeight": 640,
 				"backgroundColor": "#09090b"
 			}
 		],
 		"security": {
-			"csp": null
+			"csp": {
+				"default-src": "'self'",
+				"script-src": "'self'",
+				"style-src": "'self'",
+				"style-src-attr": "'unsafe-inline'",
+				"img-src": "'self' asset: http://asset.localhost blob: data:",
+				"media-src": "'self' asset: http://asset.localhost blob: data:",
+				"font-src": "'self' data:",
+				"connect-src": "ipc: http://ipc.localhost",
+				"object-src": "'none'",
+				"base-uri": "'self'",
+				"form-action": "'none'"
+			},
+			"devCsp": {
+				"default-src": "'self'",
+				"script-src": "'self'",
+				"style-src": "'self'",
+				"style-src-attr": "'unsafe-inline'",
+				"img-src": "'self' asset: http://asset.localhost blob: data:",
+				"media-src": "'self' asset: http://asset.localhost blob: data:",
+				"font-src": "'self' data:",
+				"connect-src": "ipc: http://ipc.localhost ws://localhost:5173",
+				"object-src": "'none'",
+				"base-uri": "'self'",
+				"form-action": "'none'"
+			},
+			"assetProtocol": {
+				"enable": true,
+				"scope": []
+			}
 		}
 	},
 	"bundle": {

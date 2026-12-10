@@ -69,12 +69,12 @@ flowchart TD
 - [x] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
 
 ### Fase 4 — Operasional & rilis lokal (branch `feat/foundation-ops`)
-- [ ] Task 10: Logging berotasi + crash report lokal
-- [ ] Task 11: CSP + capability minimal
-- [ ] Task 12: Ikon placeholder + `tauri build`
-- [ ] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)
-- [ ] Task 13: Workflow CI 3 OS + skrip `ci:local`
-- [ ] Task 14: Checklist smoke + verifikasi seluruh success criteria
+- [x] Task 10: Logging berotasi + crash report lokal
+- [x] Task 11: CSP + capability minimal
+- [x] Task 12: Ikon placeholder + `tauri build`
+- [x] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)
+- [x] Task 13: Workflow CI 3 OS + skrip `ci:local`
+- [x] Task 14: Checklist smoke + verifikasi seluruh success criteria
 
 ### Checkpoint D — Foundation selesai
 - [ ] Semua success criteria `SPEC-foundation.md` terpenuhi di Windows; kriteria macOS/Linux ditandai *menunggu remote*; review sebelum modul berikutnya

@@ -8,6 +8,7 @@ use std::sync::{Mutex, PoisonError};
 use rusqlite::Connection;
 use serde::Serialize;
 
+use crate::error::guard;
 use crate::{AppError, db, settings};
 
 /// Must match `locales` in project.inlang/settings.json.
@@ -38,7 +39,10 @@ impl AppState {
     pub fn init(data_dir: &Path) -> Self {
         let db = db::open(&data_dir.join("clipforge.db"))
             .map(Mutex::new)
-            .map_err(|e| (e.code(), e.to_string()));
+            .map_err(|e| {
+                tracing::error!(code = e.code(), "database unavailable at startup: {e}");
+                (e.code(), e.to_string())
+            });
         Self { db }
     }
 
@@ -69,6 +73,10 @@ impl AppState {
         self.with_db(|conn| settings::set(conn, "locale", locale))
     }
 
+    pub fn set_crash_report_opt_in(&self, enabled: bool) -> Result<(), AppError> {
+        self.with_db(|conn| settings::set(conn, "crash_report_opt_in", &enabled))
+    }
+
     pub fn bootstrap(&self) -> Result<Bootstrap, AppError> {
         self.with_db(|conn| {
             Ok(Bootstrap {
@@ -83,10 +91,25 @@ impl AppState {
 
 #[tauri::command]
 pub async fn app_bootstrap(state: tauri::State<'_, AppState>) -> Result<Bootstrap, AppError> {
-    state.bootstrap()
+    guard(|| state.bootstrap())
 }
 
 #[tauri::command]
 pub async fn set_locale(state: tauri::State<'_, AppState>, locale: String) -> Result<(), AppError> {
-    state.set_locale(&locale)
+    guard(|| state.set_locale(&locale))
+}
+
+#[tauri::command]
+pub async fn set_crash_report_opt_in(
+    state: tauri::State<'_, AppState>,
+    enabled: bool,
+) -> Result<(), AppError> {
+    guard(|| state.set_crash_report_opt_in(enabled))
+}
+
+/// Debug builds only: proves the panic hook writes a crash report.
+#[cfg(debug_assertions)]
+#[tauri::command]
+pub async fn debug_panic() -> Result<(), AppError> {
+    guard(|| panic!("debug_panic invoked"))
 }

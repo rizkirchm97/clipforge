@@ -16,9 +16,13 @@ name = "clipforge_lib"
 tauri-build = { version = "2.8.0", features = [] }
 
 [dependencies]
-tauri = { version = "2.13.0", features = [] }
+tauri = { version = "2.13.0", features = ["protocol-asset"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 thiserror = "2.0.21"
 rusqlite = { version = "0.43.0", features = ["bundled"] } # SQLite itself is public domain
 rusqlite_migration = "2.9.0"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tracing-appender = "0.2.5"
+tauri-plugin-opener = "2.7.3"

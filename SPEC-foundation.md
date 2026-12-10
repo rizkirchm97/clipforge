@@ -157,7 +157,7 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
 
 ## Perilaku yang ditetapkan
 1. **Bootstrap:** command `app_bootstrap` → `{ locale, crashReportOptIn, route }`. Di foundation `route` selalu `"login"`; `licensing` dan `onboarding` kelak yang menentukannya. Frontend mengarahkan ke rute tersebut sebelum render.
-2. **Jendela:** ukuran awal 1440×900, **minimum 1280×720** (320 + 352 + stage ≥ 400 + margin), latar `canvas` sejak frame pertama (tanpa kilatan putih). **Hanya tema gelap** — tidak ada toggle tema.
+2. **Jendela:** ukuran awal 1440×900, **minimum 1024×640** (muat di area kerja laptop 1080p @150% = 1280×688; di bawah lebar 1280 panel kiri/kanan workspace bisa dilipat — dikerjakan `workspace-ui`; diubah dari 1280×720 pada 2026-12-10), latar `canvas` sejak frame pertama (tanpa kilatan putih). **Hanya tema gelap** — tidak ada toggle tema.
 3. **Title bar custom** yang menyatu dengan top bar 48px (komponen `TitleBar.svelte` dipakai di semua rute):
    - macOS: `titleBarStyle: "Overlay"` + judul tersembunyi; traffic lights native tetap ada, konten diberi padding kiri agar tidak tertutup.
    - Windows: `decorations: false` (via `tauri.windows.conf.json`); tombol minimize / maximize-restore / close sendiri (ikon Lucide, area klik ≥ 44×32 px, close hover `danger`).
@@ -170,7 +170,7 @@ Sumber kebenaran: [docs/DESIGN-SYSTEM.md §2](docs/DESIGN-SYSTEM.md#2-token). Fo
 6. **Logging:** `tracing` ke file harian berotasi di direktori log OS, simpan 7 hari; level default `info`, bisa diubah via `CLIPFORGE_LOG`. Log **tidak boleh** memuat path file pengguna penuh, API key, token, atau isi transkrip.
 7. **Crash report:** panic hook selalu menulis laporan lokal (pesan panic, backtrace, versi app, OS) ke direktori log. Pengiriman ke `POST /crash` di license-server hanya bila `crashReportOptIn = true` (default **false**); laporan yang dikirim tidak memuat path file pengguna maupun isi media/transkrip.
 8. **Gagal start:** bila inisialisasi (DB, direktori data) gagal, jendela tetap dibuka; `app_bootstrap` mengembalikan `AppError` dan frontend menampilkan layar "Gagal memulai" berisi kode error, lokasi folder log, dan tombol buka folder log. Tidak ada `panic`/`expect` untuk kegagalan yang bisa terjadi di perangkat pengguna.
-9. **Keamanan Tauri:** CSP ketat (`default-src 'self'`; `media-src`/`img-src` hanya `self`, `asset:`, `http://asset.localhost`, `blob:`, `data:`; `connect-src` hanya `ipc:` dan `http://ipc.localhost`); capability `default.json` hanya memberi izin yang dipakai; asset protocol **scope kosong** di foundation (diisi `media-engine` per file yang diimpor).
+9. **Keamanan Tauri:** CSP ketat (`default-src 'self'`; `style-src 'self'` dengan pengecualian **hanya atribut** `style-src-attr 'unsafe-inline'` untuk route announcer internal SvelteKit (disetujui 2026-12-10); `object-src 'none'`, `form-action 'none'`; `media-src`/`img-src` hanya `self`, `asset:`, `http://asset.localhost`, `blob:`, `data:`; `connect-src` hanya `ipc:` dan `http://ipc.localhost`); capability `default.json` hanya memberi izin yang dipakai; asset protocol **scope kosong** di foundation (diisi `media-engine` per file yang diimpor).
 
 ## Testing Strategy
 | Level | Alat | Lokasi | Cakupan |
@@ -198,8 +198,10 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 - **Never:** dependensi GPL/AGPL/SSPL/non-komersial; commit secret, key, atau `.env`; `backdrop-filter` di UI; memuat font/skrip dari CDN (app harus jalan offline); mengirim data media/transkrip ke server mana pun; `unwrap()` di kode non-test.
 
 ## Success Criteria
+> Status 2026-12-10: diverifikasi di **Windows** termasuk drag title bar dan batas 1024×640 (dicek manual di Checkpoint D); macOS/Linux **menunggu remote**. Rincian per OS: `docs/smoke/foundation.md`.
+
 - [ ] `bun run tauri dev` membuka jendela bertema Pro-Studio Dark di Windows, macOS, dan Linux; rute awal `login` tampil tanpa kilatan putih.
-- [ ] Jendela tidak bisa diperkecil di bawah 1280×720.
+- [ ] Jendela tidak bisa diperkecil di bawah 1024×640.
 - [ ] Title bar custom berfungsi di Windows dan macOS: drag memindahkan jendela, double-click maximize/restore, tombol min/max/close (Windows) dan traffic lights (macOS) bekerja, tidak ada title bar native yang tampil. Linux memakai dekorasi native (resize/snap/tema GTK dari OS), top bar 48px tetap tampil di bawahnya tanpa tombol jendela sendiri.
 - [ ] Ganti bahasa ID↔EN mengubah semua teks placeholder seketika dan bertahan setelah restart.
 - [ ] `clipforge.db` dibuat di app-data dengan WAL aktif; menjalankan app dua kali tidak mengubah versi skema (test integrasi hijau).
@@ -225,6 +227,12 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 14. **Test UI otomatis:** Playwright + `mockIPC` untuk frontend (3 OS) dan WebdriverIO + `tauri-driver` untuk E2E app asli (Windows & Linux). Dependensi dev ini disetujui 2026-12-10.
 15. **Buka folder log:** `tauri-plugin-opener` (disetujui 2026-12-10), dipakai ulang modul `export` untuk "Tampilkan di folder".
 16. **Drag & resize jendela:** diverifikasi manual di Checkpoint D (input sintetis tidak mencapai loop move/size OS).
+17. **CSP hanya ditegakkan di build, bukan `tauri dev`** (WebView memuat dev server langsung). Verifikasi CSP memakai build debug + WebView2 remote debugging (CDP); dicek ulang otomatis di E2E (Task 12b).
+18. **E2E tanpa `@wdio/tauri-service`** (dicoba 2026-12-10): service 1.5.1 hanya untuk WebdriverIO 9 dan tanpa plugin di dalam app terus mengulang perintah sampai klik macet. Dipakai rangkaian manual: WebdriverIO 10 + `tauri-driver`, msedgedriver yang cocok dengan WebView2 diunduh otomatis lewat `edgedriver` (MIT).
+19. **`CLIPFORGE_DATA_DIR` hanya di build debug:** E2E mengarahkan data & log ke folder sementara (Windows mengambil folder data dari API sistem, bukan env). Build rilis tidak bisa dialihkan.
+20. **Allowlist lisensi npm** ditambah `Zlib` dan `PSF-2.0` (permisif); `@promptbook/utils` (CC-BY-4.0, dependensi WebdriverIO, tidak ikut ke app) dikecualikan.
+21. **Semua Tauri command `async` dan isinya dibungkus `guard(...)`** (disetujui 2026-12-10). Command sinkron berjalan di thread utama WebView2: panic di sana meng-abort seluruh app. Di command async tanpa `guard`, panic memutus IPC, JS Tauri mengulang lewat jalur cadangan (command jalan dua kali) lalu menggantung. Dengan `guard`, panic → `AppError::Internal` (`code: "internal"`), laporan crash tetap ditulis hook, app tetap hidup. Berlaku untuk semua modul berikutnya.
+22. **Ukuran minimum jendela 1024×640** (disetujui 2026-12-10). Di laptop 1920×1200 @150% (logis 1280×800) batas lama 1280×720 sama dengan lebar layar sehingga jendela tidak bisa di-resize, dan di 1080p @150% lebih tinggi dari area kerja (1280×688). Resize Windows tanpa dekorasi lewat bingkai bayangan ±8 px **di luar** tepi terlihat (hit-test OS terverifikasi).
 
 ## Open Questions
 Tidak ada.

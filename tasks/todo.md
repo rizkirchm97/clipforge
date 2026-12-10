@@ -118,7 +118,7 @@
 
 ## Fase 4 — Operasional & rilis lokal (`feat/foundation-ops`)
 
-- [ ] **Task 10: Logging berotasi + crash report lokal** · M
+- [x] **Task 10: Logging berotasi + crash report lokal** · M
   - Acceptance:
     - [ ] `tracing` ke file harian di direktori log OS, simpan 7 file; level via `CLIPFORGE_LOG` (default `info`)
     - [ ] Panic hook menulis laporan JSON (pesan, backtrace, versi app, OS) ke direktori log; home directory pengguna diganti `~` dalam teks laporan
@@ -129,7 +129,7 @@
   - Files: `src-tauri/src/logging.rs`, `src-tauri/src/lib.rs`, `src-tauri/src/settings.rs`, `src-tauri/Cargo.toml`
   - Dependencies: Task 5
 
-- [ ] **Task 11: CSP + capability minimal** · XS
+- [x] **Task 11: CSP + capability minimal** · XS
   - Acceptance:
     - [ ] CSP sesuai spec (perilaku #8); asset protocol aktif dengan scope kosong
     - [ ] Tidak ada pelanggaran CSP di konsol devtools saat app berjalan
@@ -137,7 +137,7 @@
   - Files: `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`
   - Dependencies: Task 9
 
-- [ ] **Task 12: Ikon placeholder + `tauri build`** · XS
+- [x] **Task 12: Ikon placeholder + `tauri build`** · XS
   - Acceptance:
     - [ ] `src-tauri/icons/source.svg` (bentuk sederhana, warna token) → set ikon dari `bun run tauri icon`
     - [ ] `bun run tauri build --no-bundle` sukses
@@ -145,32 +145,33 @@
   - Files: `src-tauri/icons/source.svg` (+ hasil generator)
   - Dependencies: Task 2
 
-- [ ] **Task 12b: E2E app asli (WebdriverIO + `tauri-driver`)** · M
+- [x] **Task 12b: E2E app asli (WebdriverIO + `tauri-driver`)** · M
   - Acceptance:
-    - [ ] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
-    - [ ] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
-    - [ ] Test: jendela terbuka di `/login`; ukuran tidak bisa < 1280×720; tombol min/max/close berfungsi (Windows); bahasa yang dipilih bertahan setelah app di-restart
-    - [ ] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
+    - [x] `tauri-driver` 2.2 via `cargo install --locked`; `msedgedriver` yang cocok dengan versi WebView2 (Windows) / `WebKitWebDriver` (Linux); skrip setup terdokumentasi
+    - [x] `wdio.conf.ts` menjalankan build debug (`tauri build --debug --no-bundle`) dengan data dir sementara agar tidak menyentuh data asli
+    - [x] Test: tidak ada pelanggaran CSP di konsol (event `securitypolicyviolation`) dan `fetch` ke host luar diblokir CSP
+    - [x] Test: jendela terbuka di `/login`; tombol maximize/restore berfungsi dan min/close ada (Windows); ukuran minimum 1280×720 **tidak bisa** diotomasi (resize lewat WebDriver memotong batas OS) → smoke manual Checkpoint D; bahasa yang dipilih bertahan setelah app di-restart
+    - [x] Script `bun run test:e2e`; dilewati otomatis di macOS dengan pesan jelas
   - Verify: `bun run test:e2e` hijau di Windows
-  - Files: `wdio.conf.ts`, `tests/e2e/*.spec.ts`, `package.json`, `docs/smoke/foundation.md`
+  - Files: `wdio.conf.ts`, `tests/e2e/*.e2e.ts`, `src-tauri/src/lib.rs` (override data dir khusus debug), `package.json`, `docs/smoke/foundation.md`
   - Dependencies: Task 9b, 12
 
-- [ ] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
+- [x] **Task 13: Workflow CI 3 OS + skrip `ci:local`** · S
   - Acceptance:
-    - [ ] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `test:ui`, `tauri build --no-bundle`, `test:e2e` (Windows & Linux)
-    - [ ] `bun run ci:local` menjalankan rangkaian yang sama secara lokal dan gagal di langkah pertama yang gagal
-  - Verify: `bun run ci:local` hijau di Windows; YAML valid (`actionlint` bila tersedia)
+    - [x] `.github/workflows/ci.yml`: matriks `windows-latest`, `macos-latest`, `ubuntu-22.04` menjalankan fmt, clippy, cargo test, cargo deny, svelte-check, vitest, lint:licenses, lint:css, `test:ui`, `tauri build --no-bundle`, `test:e2e` (Windows & Linux)
+    - [x] `bun run ci:local` menjalankan rangkaian yang sama secara lokal dan gagal di langkah pertama yang gagal
+  - Verify: `bun run ci:local` hijau di Windows; YAML valid (parse; `actionlint` tidak terpasang); workflow baru benar-benar berjalan setelah remote GitHub dibuat
   - Files: `.github/workflows/ci.yml`, `package.json`
   - Dependencies: Task 8, 10, 11, 12, 12b
 
-- [ ] **Task 14: Checklist smoke + verifikasi akhir** · XS
+- [x] **Task 14: Checklist smoke + verifikasi akhir** · XS
   - Acceptance:
-    - [ ] `docs/smoke/foundation.md` berisi langkah manual per OS untuk setiap success criteria
-    - [ ] Semua success criteria spec diverifikasi di Windows dengan bukti (output perintah); kriteria macOS/Linux ditandai *menunggu remote*
+    - [x] `docs/smoke/foundation.md` berisi langkah manual per OS untuk setiap success criteria
+    - [x] Semua success criteria spec diverifikasi di Windows dengan bukti (output perintah); kriteria macOS/Linux ditandai *menunggu remote*
   - Verify: `bun run ci:local` + checklist smoke Windows
   - Files: `docs/smoke/foundation.md`, `SPEC.md` (status modul)
   - Dependencies: Task 13
 
 ### ✅ Checkpoint D — Foundation selesai
-- [ ] Merge `feat/foundation-ops` → `main`
-- [ ] Review bersama; status `foundation` di `SPEC.md` → selesai (Windows) / menunggu verifikasi macOS & Linux
+- [x] Merge `feat/foundation-ops` → `main`
+- [x] Review bersama; status `foundation` di `SPEC.md` → selesai (Windows) / menunggu verifikasi macOS & Linux

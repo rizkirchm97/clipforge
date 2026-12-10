@@ -14,7 +14,7 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
 
 | Module id | Tanggung jawab | Bergantung pada | Repo | Status |
 |---|---|---|---|---|
-| `foundation` | Workspace, shell Tauri, SvelteKit SPA, design token, i18n ID/EN, SQLite + migrasi, konvensi error/IPC, logging + crash report opt-in, CI | — | desktop | spec draf |
+| `foundation` | Workspace, shell Tauri, SvelteKit SPA, design token, i18n ID/EN, SQLite + migrasi, konvensi error/IPC, logging + crash report opt-in, CI | — | desktop | selesai (Windows); macOS & Linux menunggu CI |
 | `ffmpeg-build` | Pipeline CI biner `ffmpeg`/`ffprobe` LGPL 3 OS + source & atribusi | — | desktop | — |
 | `license-server` | Axum: akun, OAuth Google, verifikasi email, reset password, registri 2 perangkat, sertifikat Ed25519 (`kid`), webhook Xendit/Midtrans, refresh, `POST /crash` (crash report opt-in) | — | **clipforge-server (terpisah)** | — |
 | `licensing` | Login, keyring, verifikasi sertifikat, refresh 30 hari, grace, mode terkunci, lepas perangkat | foundation, license-server | desktop | — |

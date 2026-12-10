@@ -13,7 +13,6 @@ export default defineConfig({
 		viewport: { width: 1280, height: 720 },
 		trace: 'retain-on-failure'
 	},
-	expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
 	projects: [
 		{
 			name: 'chromium',

@@ -13,8 +13,11 @@
 	"error_db": "Database lokal tidak dapat diakses.",
 	"error_db_migration": "Database lokal gagal diperbarui ke versi terbaru.",
 	"error_invalid_setting": "Nilai pengaturan tidak valid.",
+	"error_internal": "Terjadi kesalahan internal. Detailnya tersimpan di folder log.",
 	"window_minimize": "Perkecil",
 	"window_maximize": "Perbesar",
 	"window_restore": "Pulihkan",
-	"window_close": "Tutup"
+	"window_close": "Tutup",
+	"startup_failed_logs": "Log tersimpan di:",
+	"open_log_folder": "Buka folder log"
 }
