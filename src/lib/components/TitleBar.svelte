@@ -23,8 +23,11 @@
 		return () => void unlisten.then((fn) => fn());
 	});
 
-	const buttonClass =
-		'flex h-full w-[46px] items-center justify-center text-muted transition-colors duration-[var(--duration-fast)] hover:bg-elevated hover:text-fg';
+	const base =
+		'flex h-full w-[46px] items-center justify-center text-muted transition-colors duration-[var(--duration-fast)] hover:text-fg';
+	// Separate strings: two hover:bg-* utilities on one element resolve by CSS order, not intent.
+	const buttonClass = `${base} hover:bg-elevated`;
+	const closeClass = `${base} hover:bg-danger-strong`;
 </script>
 
 <header
@@ -64,7 +67,7 @@
 			</button>
 			<button
 				type="button"
-				class="{buttonClass} hover:bg-danger-strong hover:text-fg"
+				class={closeClass}
 				aria-label={m.window_close()}
 				title={m.window_close()}
 				onclick={() => appWindow.close()}

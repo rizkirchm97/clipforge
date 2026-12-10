@@ -16,13 +16,13 @@ export function detectLocale(languages: readonly string[]): Locale {
 
 let current: Locale | undefined;
 
-// The locale lives in the SQLite `settings` table; Paraglide reads it from here.
+// The locale lives in the SQLite `settings` table and is loaded by initLocale().
+// Paraglide also calls setLocale on its own to sync a fallback, so this must not persist:
+// saving happens only in changeLocale(), on an explicit user choice.
 defineCustomClientStrategy('custom-clipforge', {
 	getLocale: () => current,
-	setLocale: async (locale) => {
-		const next = assertIsLocale(locale);
-		await invoke('set_locale', { locale: next });
-		current = next;
+	setLocale: (locale) => {
+		current = assertIsLocale(locale);
 	}
 });
 
@@ -43,7 +43,10 @@ export async function initLocale(saved: string | null) {
 export const useDetectedLocale = () => apply(detectLocale(navigator.languages));
 
 /** Saves the choice, then Paraglide reloads the document so every text re-renders. */
-export const changeLocale = (locale: Locale) => setLocale(locale);
+export async function changeLocale(locale: Locale) {
+	await invoke('set_locale', { locale });
+	await setLocale(locale);
+}
 
 const messages = m as unknown as Record<string, () => string>;
 const messageKeys = new Set(Object.keys(messages));

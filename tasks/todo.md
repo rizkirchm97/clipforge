@@ -101,7 +101,7 @@
   - Files: `src/lib/components/TitleBar.svelte`, `src/routes/+layout.svelte`, `src-tauri/tauri.conf.json`, `src-tauri/tauri.macos.conf.json`, `src-tauri/capabilities/default.json`
   - Dependencies: Task 7
 
-- [ ] **Task 9b: Test UI Playwright + `mockIPC`** · S
+- [x] **Task 9b: Test UI Playwright + `mockIPC`** · S
   - Acceptance:
     - [ ] `@playwright/test` (dev) + `playwright.config.ts`: `webServer` = `vite build && vite preview`, Chromium saja (WebView2 & WebKitGTK diuji di E2E)
     - [ ] Mock IPC lewat `@tauri-apps/api/mocks` diinjeksi sebelum app jalan (`addInitScript`); tanpa mengubah kode produksi

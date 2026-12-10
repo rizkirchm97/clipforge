@@ -14,3 +14,6 @@ bun.lockb
 /src-tauri/gen/
 **/*.md
 /project.inlang/cache/
+/tests/ui/.generated/
+/test-results/
+/playwright-report/

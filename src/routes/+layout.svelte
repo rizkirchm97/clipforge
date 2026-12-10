@@ -29,12 +29,15 @@
 </script>
 
 <div class="flex h-screen flex-col overflow-hidden">
-	<TitleBar />
-	<div class="min-h-0 flex-1 overflow-auto">
-		{#if failure}
-			<StartupFailure error={failure} />
-		{:else if ready}
-			{@render children()}
-		{/if}
-	</div>
+	<!-- Nothing that renders text may mount before the locale is known (see locale.ts). -->
+	{#if failure || ready}
+		<TitleBar />
+		<div class="min-h-0 flex-1 overflow-auto">
+			{#if failure}
+				<StartupFailure error={failure} />
+			{:else}
+				{@render children()}
+			{/if}
+		</div>
+	{/if}
 </div>
