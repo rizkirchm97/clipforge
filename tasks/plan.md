@@ -77,7 +77,7 @@ flowchart TD
 - [x] Task 14: Checklist smoke + verifikasi seluruh success criteria
 
 ### Checkpoint D — Foundation selesai
-- [ ] Semua success criteria `SPEC-foundation.md` terpenuhi di Windows; kriteria macOS/Linux ditandai *menunggu remote*; review sebelum modul berikutnya
+- [x] Semua success criteria `SPEC-foundation.md` terpenuhi di Windows; kriteria macOS/Linux ditandai *menunggu remote*; review sebelum modul berikutnya
 
 ## Risks and Mitigations
 | Risiko | Dampak | Mitigasi |
