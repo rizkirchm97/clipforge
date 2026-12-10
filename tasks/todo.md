@@ -81,7 +81,7 @@
   - Files: `src/app.css`, `src/app.html`, `src/lib/tokens.test.ts`, `src-tauri/tauri.conf.json`, `package.json`
   - Dependencies: Task 6
 
-- [ ] **Task 8: i18n ID/EN (Paraglide)** · M
+- [x] **Task 8: i18n ID/EN (Paraglide)** · M
   - Acceptance:
     - [ ] Paraglide 3 dikonfigurasi sesuai dokumentasi resmi; `messages/id.json` & `messages/en.json` untuk semua teks placeholder + `error_*`; teks ID tanpa kata ganti orang
     - [ ] Locale awal: setting tersimpan → bila kosong, `navigator.languages` (`id*` → id, lainnya en) lalu disimpan via command `set_locale`

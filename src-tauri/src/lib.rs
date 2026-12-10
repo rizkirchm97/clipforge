@@ -17,7 +17,10 @@ pub fn run() {
             app.manage(state);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![bootstrap::app_bootstrap])
+        .invoke_handler(tauri::generate_handler![
+            bootstrap::app_bootstrap,
+            bootstrap::set_locale
+        ])
         .run(tauri::generate_context!());
 
     // Reaching here means the WebView itself could not start (e.g. WebView2 missing), so there is

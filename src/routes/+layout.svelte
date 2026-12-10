@@ -5,6 +5,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { appBootstrap, toAppError, type AppError } from '#lib/ipc.js';
+	import { initLocale, useDetectedLocale } from '#lib/locale.js';
 	import StartupFailure from '#lib/components/StartupFailure.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -16,9 +17,11 @@
 	onMount(async () => {
 		try {
 			const boot = await appBootstrap();
+			await initLocale(boot.locale);
 			await goto(`/${boot.route}`, { replaceState: true });
 			ready = true;
 		} catch (err) {
+			useDetectedLocale();
 			failure = toAppError(err);
 		}
 	});

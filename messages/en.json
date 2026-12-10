@@ -1,0 +1,16 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"language_label": "Language",
+	"language_id": "Bahasa Indonesia",
+	"language_en": "English",
+	"placeholder_login": "Sign in",
+	"placeholder_onboarding": "Onboarding",
+	"placeholder_workspace": "Workspace",
+	"startup_failed_title": "ClipForge failed to start",
+	"startup_failed_code": "Error code: {code}",
+	"error_unknown": "An unexpected error occurred.",
+	"error_io": "Could not read or write a file on this device.",
+	"error_db": "The local database cannot be accessed.",
+	"error_db_migration": "The local database could not be upgraded to the latest version.",
+	"error_invalid_setting": "A setting has an invalid value."
+}

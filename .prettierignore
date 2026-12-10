@@ -13,3 +13,4 @@ bun.lockb
 /src-tauri/target/
 /src-tauri/gen/
 **/*.md
+/project.inlang/cache/

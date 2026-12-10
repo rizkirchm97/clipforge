@@ -32,6 +32,8 @@ MSRV Rust: **1.92** (tauri 2.13). Naikkan bila modul berikutnya menambah crate d
 
 > SvelteKit sudah major v3 dan Paraglide v3: konfigurasi SPA (`adapter-static` + fallback, `ssr = false`) dan setup Paraglide **wajib dicek ke dokumentasi resmi** saat implementasi, bukan dari ingatan.
 >
+> **Temuan i18n (Task 8, 2026-12-10):** Paraglide 3 memakai *custom client strategy* `custom-clipforge` (lalu `baseLocale` en) — locale dibaca dari `settings` SQLite lewat `app_bootstrap` dan disimpan lewat command `set_locale` (hanya `en`/`id`). Ganti bahasa = simpan lalu reload dokumen (perilaku default `setLocale`); tanpa strategi `url`/`cookie`, jadi tidak perlu hook `reroute`. `@inlang/cli` dari generator dibuang; kelengkapan key `id`/`en` dijaga vitest. Import TS lewat `#lib` wajib berakhiran `.js`.
+>
 > **Temuan scaffold (Task 2, 2026-12-10):** template resmi `sv` 1.9 memakai **TypeScript 6** (belum 7) — diikuti. SvelteKit 3 tidak lagi memakai `svelte.config.js`; konfigurasi (adapter, compilerOptions) ada di plugin `sveltekit()` dalam `vite.config.ts`. Alias `$lib` diganti package imports **`#lib`**. Vite harus mengabaikan `target/` dan `src-tauri/` (EBUSY saat cargo menulis).
 
 ## Commands

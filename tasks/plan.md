@@ -61,7 +61,7 @@ flowchart TD
 
 ### Fase 3 — Tampilan & bahasa (branch `feat/foundation-ui`)
 - [x] Task 7: Design token + font + tanpa kilatan putih
-- [ ] Task 8: i18n ID/EN (Paraglide)
+- [x] Task 8: i18n ID/EN (Paraglide)
 - [ ] Task 9: Title bar custom + aturan jendela
 - [ ] Task 9b: Test UI Playwright + `mockIPC` (screenshot untuk review visual)
 
