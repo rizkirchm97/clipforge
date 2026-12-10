@@ -1,12 +1,19 @@
 name: CI
 
+# Private repo on GitHub Free: Windows minutes count 2x and macOS 10x, so CI is tiered by event.
+#   push to a feature branch  -> Linux
+#   pull_request to main      -> Windows (Linux already ran for the same commit on push)
+#   push to main / manual run -> Linux + Windows + macOS (macOS uses CI_PROFILE=light)
 on:
-  pull_request:
   push:
+    paths-ignore: ['**/*.md', 'docs/**']
+  pull_request:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -18,9 +25,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-22.04]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest"]' || ((github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main') && '["ubuntu-22.04","windows-latest","macos-latest"]' || '["ubuntu-22.04"]')) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env:
+      CI_PROFILE: ${{ startsWith(matrix.os, 'macos') && 'light' || 'full' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,14 +45,19 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
 
-      - name: Rust tools (cargo-deny, tauri-driver)
+      - name: Rust tools
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-deny,tauri-driver@2.2.0
+          tool: ${{ runner.os == 'macOS' && 'cargo-deny' || 'cargo-deny,tauri-driver@2.2.0' }}
 
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
+      - if: env.CI_PROFILE == 'full'
+        run: bunx playwright install --with-deps chromium
 
       - name: CI gate
         if: runner.os != 'Linux'
@@ -54,9 +68,9 @@ jobs:
 
       # Screenshot baselines exist for Windows only so far; commit the ones generated here.
       - name: Upload new screenshot baselines
-        if: always() && runner.os != 'Windows'
+        if: always() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-baselines-${{ matrix.os }}
+          name: playwright-baselines-linux
           path: tests/ui/app.spec.ts-snapshots/
           if-no-files-found: ignore

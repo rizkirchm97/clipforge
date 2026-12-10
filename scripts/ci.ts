@@ -2,6 +2,9 @@
 // Stops at the first failing step. On Linux run it under `xvfb-run` (the E2E step opens a window).
 import { spawnSync } from 'node:child_process';
 
+// CI_PROFILE=light (macOS in GitHub Actions, to save quota): static checks and unit tests only.
+const light = process.env.CI_PROFILE === 'light';
+
 const steps: [name: string, cmd: string][] = [
 	['rustfmt', 'cargo fmt --all --check'],
 	['clippy', 'cargo clippy --workspace --all-targets -- -D warnings'],
@@ -12,13 +15,17 @@ const steps: [name: string, cmd: string][] = [
 	['prettier', 'bun run lint'],
 	['npm licenses', 'bun run lint:licenses'],
 	['no backdrop-filter', 'bun run lint:css'],
-	[
-		'playwright',
-		`bun run test:ui${process.env.CI && process.platform !== 'win32' ? ' --update-snapshots=missing' : ''}`
-	],
-	['release build', 'bun run tauri build --no-bundle'],
-	// macOS has no WebDriver for WKWebView.
-	...(process.platform === 'darwin' ? [] : [['e2e', 'bun run test:e2e'] as [string, string]])
+	...(light
+		? []
+		: ([
+				[
+					'playwright',
+					`bun run test:ui${process.env.CI && process.platform !== 'win32' ? ' --update-snapshots=missing' : ''}`
+				],
+				['release build', 'bun run tauri build --no-bundle'],
+				// macOS has no WebDriver for WKWebView.
+				...(process.platform === 'darwin' ? [] : [['e2e', 'bun run test:e2e']])
+			] as [string, string][]))
 ];
 
 for (const [name, cmd] of steps) {
