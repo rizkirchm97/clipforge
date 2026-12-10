@@ -13,7 +13,7 @@
   - Files: `.gitignore`, `.gitattributes`, `.editorconfig`
   - Dependencies: —
 
-- [ ] **Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela** · M (sebagian besar hasil generator)
+- [x] **Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela** · M (sebagian besar hasil generator)
   - Acceptance:
     - [ ] SvelteKit SPA (`adapter-static` + fallback, `ssr = false`) dikonfigurasi sesuai dokumentasi resmi SvelteKit 3; `bun run build` menghasilkan folder statis
     - [ ] Workspace Cargo root (`members = ["src-tauri"]`, `edition 2024`, `rust-version 1.92`); `identifier = app.clipforge.desktop`; `main.rs` tipis memanggil `clipforge_lib::run()`
@@ -22,7 +22,7 @@
   - Files: `package.json`, `svelte.config.js`, `vite.config.ts`, `Cargo.toml`, `src-tauri/{Cargo.toml,tauri.conf.json,src/main.rs,src/lib.rs}` (+ file generator)
   - Dependencies: Task 1
 
-- [ ] **Task 3: Kepatuhan lisensi otomatis** · S
+- [x] **Task 3: Kepatuhan lisensi otomatis** · S
   - Acceptance:
     - [ ] `deny.toml` dengan allowlist permisif + pengecualian MPL-2.0 per-crate untuk dependensi inti Tauri; `cargo deny check licenses` lolos
     - [ ] Skrip `lint:licenses` (`license-checker-rseidelsohn --onlyAllow … --excludePrivatePackages`) lolos; allowlist tercatat di `package.json`

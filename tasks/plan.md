@@ -40,8 +40,8 @@ flowchart TD
 
 ### Fase 1 — Kerangka (branch `feat/foundation-scaffold`)
 - [x] Task 1: Inisialisasi repo git lokal
-- [ ] Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela
-- [ ] Task 3: Kepatuhan lisensi otomatis (Rust + npm)
+- [x] Task 2: Scaffold Tauri v2 + SvelteKit 3 SPA yang membuka jendela
+- [x] Task 3: Kepatuhan lisensi otomatis (Rust + npm)
 
 ### Checkpoint A — Kerangka hidup
 - [ ] `bun run tauri dev` membuka jendela; `cargo deny` & `lint:licenses` lolos; review bersama sebelum lanjut

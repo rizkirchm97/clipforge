@@ -1,0 +1,38 @@
+# `cargo deny check licenses` - fails if any Rust dependency is outside the permissive allowlist.
+# Only sees Rust crates. Vendored C/C++ code and sidecar binaries (FFmpeg LGPL) are tracked
+# in the in-app Open Source Licenses page (module `release`).
+
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "BSL-1.0",
+  "Unicode-3.0",
+  "Unlicense",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+]
+# MPL-2.0 is file-level copyleft: only modifications to these files must be shared.
+# All come from Tauri core (tauri-utils -> dom_query, dirs -> option-ext) and are used unmodified.
+# Scoped per crate so any new MPL dependency still fails the check.
+exceptions = [
+  { allow = ["MPL-2.0"], crate = "cssparser" },
+  { allow = ["MPL-2.0"], crate = "cssparser-macros" },
+  { allow = ["MPL-2.0"], crate = "selectors" },
+  { allow = ["MPL-2.0"], crate = "dtoa-short" },
+  { allow = ["MPL-2.0"], crate = "option-ext" },
+]
+unused-allowed-license = "allow"
+
+[licenses.private]
+ignore = true
