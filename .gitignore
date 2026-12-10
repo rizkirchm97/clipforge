@@ -1,0 +1,26 @@
+# Rust
+/target/
+
+# Frontend
+node_modules/
+/build/
+/.svelte-kit/
+/src/lib/paraglide/
+
+# Local data & secrets
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+
+# Sidecar binaries are produced by ffmpeg-build CI, never committed
+/src-tauri/binaries/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

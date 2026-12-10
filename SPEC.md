@@ -1,0 +1,47 @@
+# ClipForge — Capability Map
+
+Indeks spec. Dokumen SDLC tingkat produk (dirujuk oleh setiap `SPEC-<module-id>.md`):
+
+| Dokumen | Isi |
+|---|---|
+| [docs/PRD.md](docs/PRD.md) | Masalah, persona, metrik, kebutuhan fungsional (FR-*) & non-fungsional (NFR-*), kriteria rilis |
+| [docs/TD.md](docs/TD.md) | Arsitektur proses, kontrak IPC/sidecar/sertifikat/API, alur utama, keamanan, CI, ADR |
+| [docs/ERD.md](docs/ERD.md) | Skema SQLite lokal & PostgreSQL server |
+| [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) | Token, tipografi, layout, komponen, aksesibilitas, microcopy |
+| [docs/ideas/clipforge.md](docs/ideas/clipforge.md) | Hasil idea-refine & alasan keputusan |
+
+Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.md` dan dijalankan **per modul sampai selesai** (spec → plan → implement) sesuai urutan build.
+
+| Module id | Tanggung jawab | Bergantung pada | Repo | Status |
+|---|---|---|---|---|
+| `foundation` | Workspace, shell Tauri, SvelteKit SPA, design token, i18n ID/EN, SQLite + migrasi, konvensi error/IPC, logging + crash report opt-in, CI | — | desktop | spec draf |
+| `ffmpeg-build` | Pipeline CI biner `ffmpeg`/`ffprobe` LGPL 3 OS + source & atribusi | — | desktop | — |
+| `license-server` | Axum: akun, OAuth Google, verifikasi email, reset password, registri 2 perangkat, sertifikat Ed25519 (`kid`), webhook Xendit/Midtrans, refresh, `POST /crash` (crash report opt-in) | — | **clipforge-server (terpisah)** | — |
+| `licensing` | Login, keyring, verifikasi sertifikat, refresh 30 hari, grace, mode terkunci, lepas perangkat | foundation, license-server | desktop | — |
+| `hardware-profiler` | CPU/RAM, uji encode encoder, backend GPU AI, profil eksekusi, ukuran pool rayon | foundation, ffmpeg-build | desktop | — |
+| `media-engine` | Job queue (GPU serial), runner FFmpeg + progres, impor + proxy, ekstraksi audio, data waveform | foundation, hardware-profiler | desktop | — |
+| `ai-setup` | Unduh paket model (resume + SHA256), pemilihan provider per tahap, key BYOK di keyring, Test Connection | foundation | desktop | — |
+| `transcription` | Sidecar `clipforge-stt`, protokol stdio, adapter BYOK STT, timestamp per kata | media-engine, ai-setup | desktop | — |
+| `clip-discovery` | Sidecar `clipforge-llm` + GBNF, sliding window, adapter BYOK LLM, skor virality | transcription, ai-setup | desktop | — |
+| `auto-reframe` | YuNet via tract, sampling frame, wajah terbesar + smoothing → keyframe crop | media-engine | desktop | — |
+| `captions` | Preset caption, pembuatan ASS dari timestamp kata, edit typo transkrip | transcription | desktop | — |
+| `export` | Render 9:16: crop + caption burn-in + encoder terpilih, progres | media-engine, auto-reframe, captions | desktop | — |
+| `onboarding` | Wizard 3 langkah | licensing, hardware-profiler, ai-setup | desktop | — |
+| `workspace-ui` | NLE 4 zona: feed klip, preview + SafeZoneMask, editor transkrip, timeline waveform | clip-discovery, auto-reframe, captions, export | desktop | — |
+| `release` | Tauri updater, installer 3 OS, halaman Open Source Licenses, **code signing (wajib, terakhir)** | semua | desktop | — |
+
+## Urutan build
+1. `foundation` · `ffmpeg-build` · `license-server`
+2. `licensing` · `hardware-profiler` · `ai-setup`
+3. `media-engine`
+4. `transcription` · `auto-reframe`
+5. `clip-discovery` · `captions`
+6. `export`
+7. `onboarding` · `workspace-ui`
+8. `release`
+
+## Asumsi lintas modul (disetujui)
+- Frontend memakai `bun`. Backend lisensi: Axum + PostgreSQL + sqlx, repo terpisah; kontrak API & format sertifikat didefinisikan di `SPEC-license-server.md`.
+- OAuth v1: Google saja.
+- OS minimum: Windows 10 22H2+, macOS 12+ (Apple Silicon & Intel), Ubuntu 22.04+ / Fedora 40+.
+- Semua dependensi (Rust & npm) wajib berlisensi permisif; dicek otomatis di CI.
