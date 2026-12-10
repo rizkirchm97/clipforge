@@ -35,6 +35,6 @@ Linux butuh paket `libwebkit2gtk-4.1-dev librsvg2-dev patchelf webkit2gtk-driver
 
 ## Catatan
 
-- **Panic di command sinkron menutup aplikasi (Windows).** Command sinkron berjalan di thread utama WebView2; panic di sana tidak bisa diurai sehingga proses di-abort. Laporan crash tetap tertulis (bisa dua file: panic asli + "panic in a function that cannot unwind").
+- **Panic di command**: semua command `async` + `guard(...)`. Panic menghasilkan satu laporan crash, panggilan itu ditolak dengan error `internal`, dan app tetap hidup (diverifikasi di build debug).
 - **CSP tidak berlaku di `tauri dev`**: cek CSP selalu lewat build (`ci:local` → E2E).
 - **Build debug harus lewat `bun run test:e2e`**: `cargo build`/`cargo test` menimpa `target/debug/clipforge.exe` dengan versi yang memuat dev server.

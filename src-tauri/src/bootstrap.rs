@@ -8,6 +8,7 @@ use std::sync::{Mutex, PoisonError};
 use rusqlite::Connection;
 use serde::Serialize;
 
+use crate::error::guard;
 use crate::{AppError, db, settings};
 
 /// Must match `locales` in project.inlang/settings.json.
@@ -90,12 +91,12 @@ impl AppState {
 
 #[tauri::command]
 pub async fn app_bootstrap(state: tauri::State<'_, AppState>) -> Result<Bootstrap, AppError> {
-    state.bootstrap()
+    guard(|| state.bootstrap())
 }
 
 #[tauri::command]
 pub async fn set_locale(state: tauri::State<'_, AppState>, locale: String) -> Result<(), AppError> {
-    state.set_locale(&locale)
+    guard(|| state.set_locale(&locale))
 }
 
 #[tauri::command]
@@ -103,12 +104,12 @@ pub async fn set_crash_report_opt_in(
     state: tauri::State<'_, AppState>,
     enabled: bool,
 ) -> Result<(), AppError> {
-    state.set_crash_report_opt_in(enabled)
+    guard(|| state.set_crash_report_opt_in(enabled))
 }
 
 /// Debug builds only: proves the panic hook writes a crash report.
 #[cfg(debug_assertions)]
 #[tauri::command]
-pub fn debug_panic() {
-    panic!("debug_panic invoked");
+pub async fn debug_panic() -> Result<(), AppError> {
+    guard(|| panic!("debug_panic invoked"))
 }

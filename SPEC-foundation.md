@@ -231,6 +231,7 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 18. **E2E tanpa `@wdio/tauri-service`** (dicoba 2026-12-10): service 1.5.1 hanya untuk WebdriverIO 9 dan tanpa plugin di dalam app terus mengulang perintah sampai klik macet. Dipakai rangkaian manual: WebdriverIO 10 + `tauri-driver`, msedgedriver yang cocok dengan WebView2 diunduh otomatis lewat `edgedriver` (MIT).
 19. **`CLIPFORGE_DATA_DIR` hanya di build debug:** E2E mengarahkan data & log ke folder sementara (Windows mengambil folder data dari API sistem, bukan env). Build rilis tidak bisa dialihkan.
 20. **Allowlist lisensi npm** ditambah `Zlib` dan `PSF-2.0` (permisif); `@promptbook/utils` (CC-BY-4.0, dependensi WebdriverIO, tidak ikut ke app) dikecualikan.
+21. **Semua Tauri command `async` dan isinya dibungkus `guard(...)`** (disetujui 2026-12-10). Command sinkron berjalan di thread utama WebView2: panic di sana meng-abort seluruh app. Di command async tanpa `guard`, panic memutus IPC, JS Tauri mengulang lewat jalur cadangan (command jalan dua kali) lalu menggantung. Dengan `guard`, panic → `AppError::Internal` (`code: "internal"`), laporan crash tetap ditulis hook, app tetap hidup. Berlaku untuk semua modul berikutnya.
 
 ## Open Questions
 Tidak ada.
