@@ -137,7 +137,7 @@
   - Files: `src-tauri/tauri.conf.json`, `src-tauri/capabilities/default.json`
   - Dependencies: Task 9
 
-- [ ] **Task 12: Ikon placeholder + `tauri build`** · XS
+- [x] **Task 12: Ikon placeholder + `tauri build`** · XS
   - Acceptance:
     - [ ] `src-tauri/icons/source.svg` (bentuk sederhana, warna token) → set ikon dari `bun run tauri icon`
     - [ ] `bun run tauri build --no-bundle` sukses
