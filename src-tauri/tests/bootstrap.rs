@@ -49,3 +49,16 @@ fn unusable_data_dir_fails_bootstrap_with_original_code_instead_of_panicking() {
     assert_eq!(err.code(), "io");
     assert!(matches!(err, AppError::Startup { .. }));
 }
+
+#[test]
+fn set_locale_persists_supported_locales_only() {
+    let tmp = TempDir::new("boot-locale");
+    let state = AppState::init(&tmp.0);
+
+    state.set_locale("id").unwrap();
+    assert_eq!(state.bootstrap().unwrap().locale.as_deref(), Some("id"));
+
+    let err = state.set_locale("de").unwrap_err();
+    assert_eq!(err.code(), "invalid_setting");
+    assert_eq!(state.bootstrap().unwrap().locale.as_deref(), Some("id"));
+}

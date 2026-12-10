@@ -72,7 +72,7 @@
 
 ## Fase 3 — Tampilan & bahasa (`feat/foundation-ui`)
 
-- [ ] **Task 7: Design token + font + tanpa kilatan putih** · S
+- [x] **Task 7: Design token + font + tanpa kilatan putih** · S
   - Acceptance:
     - [ ] `src/app.css` berisi seluruh token `docs/DESIGN-SYSTEM.md §2` (warna, font, tipografi, radius, gerak, layout) dalam `@theme`; font Plus Jakarta Sans & JetBrains Mono dari `@fontsource-variable` (tanpa CDN)
     - [ ] Vitest: nilai warna di `app.css` identik dengan blok warna di `DESIGN-SYSTEM.md`
@@ -81,7 +81,7 @@
   - Files: `src/app.css`, `src/app.html`, `src/lib/tokens.test.ts`, `src-tauri/tauri.conf.json`, `package.json`
   - Dependencies: Task 6
 
-- [ ] **Task 8: i18n ID/EN (Paraglide)** · M
+- [x] **Task 8: i18n ID/EN (Paraglide)** · M
   - Acceptance:
     - [ ] Paraglide 3 dikonfigurasi sesuai dokumentasi resmi; `messages/id.json` & `messages/en.json` untuk semua teks placeholder + `error_*`; teks ID tanpa kata ganti orang
     - [ ] Locale awal: setting tersimpan → bila kosong, `navigator.languages` (`id*` → id, lainnya en) lalu disimpan via command `set_locale`
@@ -92,7 +92,7 @@
   - Dependencies: Task 6
   - Catatan: perbarui tabel Testing Strategy di `SPEC-foundation.md` (parser locale pindah ke vitest)
 
-- [ ] **Task 9: Title bar custom + aturan jendela** · M
+- [x] **Task 9: Title bar custom + aturan jendela** · M
   - Acceptance:
     - [ ] Jendela 1440×900, minimum 1280×720; Windows `decorations: false` (via `tauri.windows.conf.json`), Linux dekorasi native; macOS via `tauri.macos.conf.json` `titleBarStyle: "Overlay"` + judul tersembunyi
     - [ ] `TitleBar.svelte` 48 px di layout: area drag, double-click maximize/restore, tombol min/max-restore/close (hanya Windows, ≥ 44×32 px, `aria-label` i18n, close hover `danger`), padding kiri untuk traffic lights (macOS)
@@ -101,7 +101,7 @@
   - Files: `src/lib/components/TitleBar.svelte`, `src/routes/+layout.svelte`, `src-tauri/tauri.conf.json`, `src-tauri/tauri.macos.conf.json`, `src-tauri/capabilities/default.json`
   - Dependencies: Task 7
 
-- [ ] **Task 9b: Test UI Playwright + `mockIPC`** · S
+- [x] **Task 9b: Test UI Playwright + `mockIPC`** · S
   - Acceptance:
     - [ ] `@playwright/test` (dev) + `playwright.config.ts`: `webServer` = `vite build && vite preview`, Chromium saja (WebView2 & WebKitGTK diuji di E2E)
     - [ ] Mock IPC lewat `@tauri-apps/api/mocks` diinjeksi sebelum app jalan (`addInitScript`); tanpa mengubah kode produksi
@@ -113,8 +113,8 @@
   - Dependencies: Task 8, 9
 
 ### ✅ Checkpoint C — Visual (Windows)
-- [ ] Review visual bersama dari screenshot test UI: tema, tipografi, title bar, ganti bahasa
-- [ ] Merge `feat/foundation-ui` → `main`
+- [x] Review visual bersama dari screenshot test UI: tema, tipografi, title bar, ganti bahasa
+- [x] Merge `feat/foundation-ui` → `main` (drag & resize ditunda ke smoke Checkpoint D)
 
 ## Fase 4 — Operasional & rilis lokal (`feat/foundation-ops`)
 
@@ -122,6 +122,7 @@
   - Acceptance:
     - [ ] `tracing` ke file harian di direktori log OS, simpan 7 file; level via `CLIPFORGE_LOG` (default `info`)
     - [ ] Panic hook menulis laporan JSON (pesan, backtrace, versi app, OS) ke direktori log; home directory pengguna diganti `~` dalam teks laporan
+    - [ ] Tombol "Buka folder log" di layar gagal-start via `tauri-plugin-opener`; capability opener hanya untuk folder log app
     - [ ] Command `set_crash_report_opt_in` (default false, disimpan di settings); command `debug_panic` hanya di build debug; tidak ada pengiriman jaringan
     - [ ] Unit test: penyusunan laporan & sanitasi path
   - Verify: `cargo test -p clipforge` · manual: panggil `debug_panic` → file laporan muncul, tidak ada request jaringan

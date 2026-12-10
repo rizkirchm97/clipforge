@@ -13,3 +13,7 @@ bun.lockb
 /src-tauri/target/
 /src-tauri/gen/
 **/*.md
+/project.inlang/cache/
+/tests/ui/.generated/
+/test-results/
+/playwright-report/

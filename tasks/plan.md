@@ -60,13 +60,13 @@ flowchart TD
 - [x] Semua test Rust & vitest hijau; app membuka rute `login` dari hasil bootstrap
 
 ### Fase 3 — Tampilan & bahasa (branch `feat/foundation-ui`)
-- [ ] Task 7: Design token + font + tanpa kilatan putih
-- [ ] Task 8: i18n ID/EN (Paraglide)
-- [ ] Task 9: Title bar custom + aturan jendela
-- [ ] Task 9b: Test UI Playwright + `mockIPC` (screenshot untuk review visual)
+- [x] Task 7: Design token + font + tanpa kilatan putih
+- [x] Task 8: i18n ID/EN (Paraglide)
+- [x] Task 9: Title bar custom + aturan jendela
+- [x] Task 9b: Test UI Playwright + `mockIPC` (screenshot untuk review visual)
 
 ### Checkpoint C — Visual (Windows)
-- [ ] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
+- [x] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
 
 ### Fase 4 — Operasional & rilis lokal (branch `feat/foundation-ops`)
 - [ ] Task 10: Logging berotasi + crash report lokal

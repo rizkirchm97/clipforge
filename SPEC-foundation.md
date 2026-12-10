@@ -25,12 +25,15 @@ Menyediakan kerangka aplikasi desktop ClipForge yang **bisa dijalankan, dibangun
 | Font (self-host, tanpa CDN) | `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono` | 5.3.1 | OFL-1.1 |
 | IPC frontend | `@tauri-apps/api`, `@tauri-apps/cli` | 2.13.0 | MIT/Apache-2.0 |
 | Test & cek | `vitest`, `svelte-check`, `typescript` | 5.1.2 / 4.7.9 / **6.0.x** | MIT / Apache-2.0 |
+| Buka folder OS | `tauri-plugin-opener` + `@tauri-apps/plugin-opener` (capability dibatasi ke folder log/data app) | 2.7.3 | Apache-2.0 OR MIT |
 | Test UI (dev) | `@playwright/test` (frontend + `mockIPC`), `webdriverio` + `@wdio/*` + `tauri-driver` (E2E app asli) | 1.65.2 / 10.2.0 / 2.2.0 | Apache-2.0 / MIT / Apache-2.0 OR MIT |
 | Kepatuhan lisensi | `cargo-deny` (Rust), `license-checker-rseidelsohn` (npm) | 0.22 / 5.0.1 | MIT/Apache / BSD-3 |
 
 MSRV Rust: **1.92** (tauri 2.13). Naikkan bila modul berikutnya menambah crate dengan MSRV lebih tinggi (mis. sysinfo 0.40 → 1.95).
 
 > SvelteKit sudah major v3 dan Paraglide v3: konfigurasi SPA (`adapter-static` + fallback, `ssr = false`) dan setup Paraglide **wajib dicek ke dokumentasi resmi** saat implementasi, bukan dari ingatan.
+>
+> **Temuan i18n (Task 8, 2026-12-10):** Paraglide 3 memakai *custom client strategy* `custom-clipforge` (lalu `baseLocale` en) — locale dibaca dari `settings` SQLite lewat `app_bootstrap` dan disimpan lewat command `set_locale` (hanya `en`/`id`). Ganti bahasa = simpan lalu reload dokumen (perilaku default `setLocale`); tanpa strategi `url`/`cookie`, jadi tidak perlu hook `reroute`. `@inlang/cli` dari generator dibuang; kelengkapan key `id`/`en` dijaga vitest. Import TS lewat `#lib` wajib berakhiran `.js`.
 >
 > **Temuan scaffold (Task 2, 2026-12-10):** template resmi `sv` 1.9 memakai **TypeScript 6** (belum 7) — diikuti. SvelteKit 3 tidak lagi memakai `svelte.config.js`; konfigurasi (adapter, compilerOptions) ada di plugin `sveltekit()` dalam `vite.config.ts`. Alias `$lib` diganti package imports **`#lib`**. Vite harus mengabaikan `target/` dan `src-tauri/` (EBUSY saat cargo menulis).
 
@@ -220,6 +223,8 @@ Tidak ada target coverage persentase; aturannya: setiap logika non-trivial (caba
 12. **Merge:** `--no-ff` di setiap checkpoint.
 13. **Title bar Linux native:** `decorations: false` di Linux sering menghilangkan tepi resize dan bayangan (GNOME Wayland); Linux tetap memakai dekorasi OS, custom hanya Windows + macOS.
 14. **Test UI otomatis:** Playwright + `mockIPC` untuk frontend (3 OS) dan WebdriverIO + `tauri-driver` untuk E2E app asli (Windows & Linux). Dependensi dev ini disetujui 2026-12-10.
+15. **Buka folder log:** `tauri-plugin-opener` (disetujui 2026-12-10), dipakai ulang modul `export` untuk "Tampilkan di folder".
+16. **Drag & resize jendela:** diverifikasi manual di Checkpoint D (input sintetis tidak mencapai loop move/size OS).
 
 ## Open Questions
 Tidak ada.

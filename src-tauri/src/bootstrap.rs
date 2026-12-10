@@ -10,6 +10,9 @@ use serde::Serialize;
 
 use crate::{AppError, db, settings};
 
+/// Must match `locales` in project.inlang/settings.json.
+pub const LOCALES: &[&str] = &["en", "id"];
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Route {
@@ -59,6 +62,13 @@ impl AppState {
         }
     }
 
+    pub fn set_locale(&self, locale: &str) -> Result<(), AppError> {
+        if !LOCALES.contains(&locale) {
+            return Err(AppError::InvalidSetting("locale".to_owned()));
+        }
+        self.with_db(|conn| settings::set(conn, "locale", locale))
+    }
+
     pub fn bootstrap(&self) -> Result<Bootstrap, AppError> {
         self.with_db(|conn| {
             Ok(Bootstrap {
@@ -74,4 +84,9 @@ impl AppState {
 #[tauri::command]
 pub async fn app_bootstrap(state: tauri::State<'_, AppState>) -> Result<Bootstrap, AppError> {
     state.bootstrap()
+}
+
+#[tauri::command]
+pub async fn set_locale(state: tauri::State<'_, AppState>, locale: String) -> Result<(), AppError> {
+    state.set_locale(&locale)
 }

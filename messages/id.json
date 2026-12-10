@@ -1,0 +1,20 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"language_label": "Bahasa",
+	"language_id": "Bahasa Indonesia",
+	"language_en": "English",
+	"placeholder_login": "Masuk",
+	"placeholder_onboarding": "Onboarding",
+	"placeholder_workspace": "Ruang kerja",
+	"startup_failed_title": "ClipForge gagal dimulai",
+	"startup_failed_code": "Kode error: {code}",
+	"error_unknown": "Terjadi kesalahan yang tidak terduga.",
+	"error_io": "File di perangkat ini tidak dapat dibaca atau ditulis.",
+	"error_db": "Database lokal tidak dapat diakses.",
+	"error_db_migration": "Database lokal gagal diperbarui ke versi terbaru.",
+	"error_invalid_setting": "Nilai pengaturan tidak valid.",
+	"window_minimize": "Perkecil",
+	"window_maximize": "Perbesar",
+	"window_restore": "Pulihkan",
+	"window_close": "Tutup"
+}
