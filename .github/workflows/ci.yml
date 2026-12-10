@@ -31,7 +31,7 @@ jobs:
     env:
       CI_PROFILE: ${{ startsWith(matrix.os, 'macos') && 'light' || 'full' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Linux system packages (WebKitGTK, WebDriver, virtual display)
         if: runner.os == 'Linux'
