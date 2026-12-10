@@ -69,7 +69,7 @@ flowchart TD
 - [x] Jendela bertema, bahasa bisa diganti & bertahan, title bar berfungsi; review visual bersama dari screenshot test UI
 
 ### Fase 4 — Operasional & rilis lokal (branch `feat/foundation-ops`)
-- [ ] Task 10: Logging berotasi + crash report lokal
+- [x] Task 10: Logging berotasi + crash report lokal
 - [ ] Task 11: CSP + capability minimal
 - [ ] Task 12: Ikon placeholder + `tauri build`
 - [ ] Task 12b: E2E app asli (WebdriverIO + `tauri-driver`, Windows & Linux)

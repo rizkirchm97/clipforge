@@ -16,5 +16,7 @@
 	"window_minimize": "Minimize",
 	"window_maximize": "Maximize",
 	"window_restore": "Restore",
-	"window_close": "Close"
+	"window_close": "Close",
+	"startup_failed_logs": "Logs are saved in:",
+	"open_log_folder": "Open log folder"
 }

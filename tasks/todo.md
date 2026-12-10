@@ -118,7 +118,7 @@
 
 ## Fase 4 — Operasional & rilis lokal (`feat/foundation-ops`)
 
-- [ ] **Task 10: Logging berotasi + crash report lokal** · M
+- [x] **Task 10: Logging berotasi + crash report lokal** · M
   - Acceptance:
     - [ ] `tracing` ke file harian di direktori log OS, simpan 7 file; level via `CLIPFORGE_LOG` (default `info`)
     - [ ] Panic hook menulis laporan JSON (pesan, backtrace, versi app, OS) ke direktori log; home directory pengguna diganti `~` dalam teks laporan

@@ -16,5 +16,7 @@
 	"window_minimize": "Perkecil",
 	"window_maximize": "Perbesar",
 	"window_restore": "Pulihkan",
-	"window_close": "Tutup"
+	"window_close": "Tutup",
+	"startup_failed_logs": "Log tersimpan di:",
+	"open_log_folder": "Buka folder log"
 }

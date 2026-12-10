@@ -1,15 +1,35 @@
 pub mod bootstrap;
 pub mod db;
 mod error;
+pub mod logging;
 pub mod settings;
 
 pub use error::AppError;
 
 use tauri::Manager;
 
+/// Keeps the non-blocking log writer alive (and flushing) for the app's lifetime.
+struct LogGuard(#[allow(dead_code)] tracing_appender::non_blocking::WorkerGuard);
+
 pub fn run() {
     let result = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            // Logging first, so a failing database open below is recorded.
+            match app.path().app_log_dir() {
+                Ok(dir) => {
+                    logging::install_panic_hook(dir.clone(), app.path().home_dir().ok());
+                    match logging::init(&dir) {
+                        Ok(guard) => {
+                            app.manage(LogGuard(guard));
+                        }
+                        Err(e) => eprintln!("file logging disabled: {e}"),
+                    }
+                }
+                Err(e) => eprintln!("no log directory, logging disabled: {e}"),
+            }
+            tracing::info!(version = env!("CARGO_PKG_VERSION"), "ClipForge starting");
+
             let state = match app.path().app_local_data_dir() {
                 Ok(dir) => bootstrap::AppState::init(&dir),
                 Err(e) => bootstrap::AppState::failed(&AppError::Io(std::io::Error::other(e))),
@@ -19,13 +39,17 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             bootstrap::app_bootstrap,
-            bootstrap::set_locale
+            bootstrap::set_locale,
+            bootstrap::set_crash_report_opt_in,
+            #[cfg(debug_assertions)]
+            bootstrap::debug_panic,
         ])
         .run(tauri::generate_context!());
 
     // Reaching here means the WebView itself could not start (e.g. WebView2 missing), so there is
-    // no window to show the error in. Task 10 routes this to the log file as well.
+    // no window to show the error in.
     if let Err(err) = result {
+        tracing::error!("ClipForge failed to start: {err}");
         eprintln!("ClipForge failed to start: {err}");
         std::process::exit(1);
     }

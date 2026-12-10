@@ -1,5 +1,6 @@
 // Bundled to an IIFE and injected before the app boots: stands in for the Rust backend.
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks';
+import { LOG_DIR } from './fixtures';
 
 export type Scenario = {
 	/** Saved locale returned by app_bootstrap (null = first run). */
@@ -38,7 +39,9 @@ mockIPC((cmd, payload) => {
 			state.locale = (payload as { locale: string }).locale;
 			save();
 			return null;
+		case 'plugin:path|resolve_directory':
+			return LOG_DIR;
 		default:
-			return null; // window commands and event listeners
+			return null; // window commands, opener and event listeners
 	}
 });
