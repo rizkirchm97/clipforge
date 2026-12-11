@@ -10,7 +10,7 @@ Setiap task: test dulu (RED) → kode → `cargo fmt --check` · `clippy -D warn
   - Acceptance:
     - [ ] Repo private `rizkirchm97/clipforge-server` (SHA-256), identitas commit noreply, proteksi `main` (wajib CI)
     - [ ] Crate `clipforge-server` (rust-version 1.94), clap `serve | migrate`, `config.rs` (env, secret → `SecretString`), `ApiError {code, message}`, log JSON
-    - [ ] `deploy/compose.dev.yml` (Postgres 18) jalan dengan `podman compose`; migrasi awal = tabel ERD B + perubahan di spec
+    - [ ] `scripts/dev-db.sh`: `podman run` (atau `docker run`) Postgres 18, container `clipforge-db`, port 5433, volume bernama (machine Podman `wegrowth`); migrasi awal = tabel ERD B + perubahan di spec
     - [ ] `GET /v1/healthz` (cek DB); body limit, timeout, trace tanpa header sensitif
     - [ ] CI Linux: Postgres service, fmt · clippy · test · deny · `SQLX_OFFLINE` + cek `.sqlx` · docker build; lewati docs-only; cache cargo
   - Verify: `cargo test` lokal (Podman) + CI hijau

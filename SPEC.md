@@ -61,4 +61,4 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
   - Pelepasan perangkat: maks. 3 per lisensi per 30 hari (bergulir); lewat batas → error jelas + kontak support; admin bisa me-reset.
   - Backup: `pg_dump` harian, dienkripsi age, ke object storage S3-compatible (R2/B2), retensi 30 hari, uji restore otomatis bulanan.
   - Admin (refund, lisensi manual, reset batas pelepasan, cabut saat chargeback): halaman admin di `clipforge-web`, wajib peran admin + 2FA (TOTP); setiap aksi admin tercatat di tabel audit.
-  - Dev lokal: PostgreSQL lewat Podman (`podman compose -f deploy/compose.dev.yml`); file compose yang sama dipakai Docker di CI/VPS. Repo `rizkirchm97/clipforge-server` private, format SHA-256.
+  - Dev lokal: PostgreSQL lewat `scripts/dev-db.sh` (`podman run`, machine `wegrowth`, container `clipforge-db`, port 5433); produksi memakai `deploy/compose.yml` dengan Docker. Repo `rizkirchm97/clipforge-server` private, format SHA-256.
