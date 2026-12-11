@@ -4,12 +4,11 @@ name: CI
 #   push to a feature branch  -> Linux
 #   pull_request to main      -> Windows (Linux already ran for the same commit on push)
 #   push to main / manual run -> Linux + Windows + macOS (macOS uses CI_PROFILE=light)
+# Docs-only changes still report the required checks (job `docs`, Linux, seconds) so PRs can merge.
 on:
   push:
-    paths-ignore: ['**/*.md', 'docs/**']
   pull_request:
     branches: [main]
-    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
 
 concurrency:
@@ -20,8 +19,42 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # No usable base (new branch, manual run): run everything.
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo docs_only=false >>"$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" HEAD | grep -qvE '(\.md$|^docs/)'; then
+            echo docs_only=false >>"$GITHUB_OUTPUT"
+          else
+            echo docs_only=true >>"$GITHUB_OUTPUT"
+          fi
+
+  docs:
+    name: ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'true'
+    strategy:
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest"]' || ((github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main') && '["ubuntu-22.04","windows-latest","macos-latest"]' || '["ubuntu-22.04"]')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Docs-only change; full CI skipped."
+
   ci:
     name: ${{ matrix.os }}
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     strategy:
       fail-fast: false
       matrix:

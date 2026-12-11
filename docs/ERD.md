@@ -243,7 +243,8 @@ erDiagram
 ```
 
 ### Catatan desain PostgreSQL
-- **Private key tidak pernah di DB.** `signing_keys` hanya menyimpan public key + status; private key di secret manager hosting.
+- **Kolom & tabel tambahan** (`users.role/totp_*`, `sessions.client/access_token_hash/prev_refresh_hash/mfa_verified_at`, `login_codes`, `licenses.release_window_reset_at`, `devices.released_by`, `audit_log`, `orders.checkout_url/expires_at`) didefinisikan di [SPEC-license-server.md](../SPEC-license-server.md#perubahan-data-dari-erd-bagian-b).
+- **Private key tidak pernah di DB.** `signing_keys` hanya menyimpan public key + status; private key di `.env` VPS (lihat SPEC.md).
 - **Batas 2 perangkat** ditegakkan dalam transaksi: `count(devices WHERE license_id = $1 AND released_at IS NULL) < max_devices` dengan `SELECT ... FOR UPDATE` pada baris lisensi.
 - **Idempotensi webhook:** PK `(provider, event_id)` di `webhook_events`; event duplikat diabaikan.
 - **Refund/chargeback** → `licenses.status = revoked`; refresh sertifikat berikutnya ditolak, sertifikat yang beredar habis paling lambat 30 hari.
