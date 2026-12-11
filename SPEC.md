@@ -14,9 +14,10 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
 
 | Module id | Tanggung jawab | Bergantung pada | Repo | Status |
 |---|---|---|---|---|
-| `foundation` | Workspace, shell Tauri, SvelteKit SPA, design token, i18n ID/EN, SQLite + migrasi, konvensi error/IPC, logging + crash report opt-in, CI | — | desktop | selesai (Windows); macOS & Linux menunggu CI |
-| `ffmpeg-build` | Pipeline CI biner `ffmpeg`/`ffprobe` LGPL 3 OS + source & atribusi | — | **clipforge-ffmpeg (publik)** + pengunduh/checksum di desktop | spec draf |
-| `license-server` | Axum: akun, OAuth Google, verifikasi email, reset password, registri 2 perangkat, sertifikat Ed25519 (`kid`), webhook Xendit/Midtrans, refresh, `POST /crash` (crash report opt-in) | — | **clipforge-server (terpisah)** | — |
+| `foundation` | Workspace, shell Tauri, SvelteKit SPA, design token, i18n ID/EN, SQLite + migrasi, konvensi error/IPC, logging + crash report opt-in, CI | — | desktop | selesai (CI 3 OS hijau) |
+| `ffmpeg-build` | Pipeline CI biner `ffmpeg`/`ffprobe` LGPL 3 OS + source & atribusi | — | **clipforge-ffmpeg (publik)** + pengunduh/checksum di desktop | selesai (`ffmpeg-9.0.3-cf1`) |
+| `license-server` | Axum: akun, OAuth Google, verifikasi email, reset password, registri 2 perangkat, sertifikat Ed25519 (`kid`), webhook Xendit (Midtrans pasca-rilis), refresh, API admin (TOTP + audit), `POST /crash` (crash report opt-in) | — | **clipforge-server (terpisah)** | spec |
+| `web` | SvelteKit: beli lisensi (checkout Xendit), login/daftar/verifikasi/reset, halaman akun & perangkat, halaman admin (TOTP) | license-server | **clipforge-web (terpisah)** | — |
 | `licensing` | Login, keyring, verifikasi sertifikat, refresh 30 hari, grace, mode terkunci, lepas perangkat | foundation, license-server | desktop | — |
 | `hardware-profiler` | CPU/RAM, uji encode encoder, backend GPU AI, profil eksekusi, ukuran pool rayon | foundation, ffmpeg-build | desktop | — |
 | `media-engine` | Job queue (GPU serial), runner FFmpeg + progres, impor + proxy, ekstraksi audio, data waveform, unduh biner OpenH264 Cisco (SHA256) + toggle Pengaturan dengan teks "OpenH264 Video Codec provided by Cisco Systems, Inc." | foundation, hardware-profiler | desktop | — |
@@ -32,7 +33,7 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
 
 ## Urutan build
 1. `foundation` · `ffmpeg-build` · `license-server`
-2. `licensing` · `hardware-profiler` · `ai-setup`
+2. `licensing` · `web` · `hardware-profiler` · `ai-setup`
 3. `media-engine`
 4. `transcription` · `auto-reframe`
 5. `clip-discovery` · `captions`
@@ -60,3 +61,4 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
   - Pelepasan perangkat: maks. 3 per lisensi per 30 hari (bergulir); lewat batas → error jelas + kontak support; admin bisa me-reset.
   - Backup: `pg_dump` harian, dienkripsi age, ke object storage S3-compatible (R2/B2), retensi 30 hari, uji restore otomatis bulanan.
   - Admin (refund, lisensi manual, reset batas pelepasan, cabut saat chargeback): halaman admin di `clipforge-web`, wajib peran admin + 2FA (TOTP); setiap aksi admin tercatat di tabel audit.
+  - Dev lokal: PostgreSQL lewat Podman (`podman compose -f deploy/compose.dev.yml`); file compose yang sama dipakai Docker di CI/VPS. Repo `rizkirchm97/clipforge-server` private, format SHA-256.
