@@ -63,8 +63,8 @@ Sama dengan modul foundation: satu commit per task di branch `feat/ffmpeg-build-
 ## Checkpoint
 
 ### Checkpoint A — Repo & source siap
-- [ ] CI Linux aplikasi hijau di GitHub; macOS dicoba sekali lewat pemicu manual
-- [ ] Repo publik: semua source terunduh dengan SHA256 cocok; checksum salah membuat build gagal
+- [x] CI Linux aplikasi hijau di GitHub; macOS dicoba sekali lewat pemicu manual
+- [x] Repo publik: semua source terunduh dengan SHA256 cocok; checksum salah membuat build gagal
 
 ### Checkpoint B — Linux x64 lengkap
 - [ ] `verify.sh` hijau di `ubuntu-22.04`; review artefak & `buildconf`

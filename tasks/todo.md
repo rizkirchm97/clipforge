@@ -16,21 +16,22 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
   - Dependencies: —
   - Catatan: repo dibuat **publik** oleh pemilik (bukan private); format hash SHA-256 (riwayat lokal dikonversi, isi tiap commit identik); proteksi `main`: wajib check `ubuntu-22.04` + `windows-latest`, tanpa force-push/hapus; admin tetap bisa push merge checkpoint. E2E di CI Windows dilewati (`CI_SKIP_E2E`, lihat SPEC-foundation #23). Run 3 OS hijau: 48670823615.
 
-- [ ] **Task 2: Repo publik `clipforge-ffmpeg` — source terkunci + fixture** · M
+- [x] **Task 2: Repo publik `clipforge-ffmpeg` — source terkunci + fixture** · M
   - Acceptance:
-    - [ ] (Konfirmasi dulu) `gh repo create rizkirchm97/clipforge-ffmpeg --public`, folder lokal `C:\JAWA\hustle\clipforge-ffmpeg`
-    - [ ] `README.md` (Inggris: tujuan, lisensi, cara build ulang, penawaran source LGPL), `LICENSE` BSD-2-Clause "ClipForge contributors"
-    - [ ] `versions.env`: versi + URL resmi + SHA256 untuk FFmpeg 9.0.3, libass 0.17.5, FreeType 2.15.0, HarfBuzz 15.2.0, FriBidi 1.0.18, Fontconfig 2.18.4, dav1d 1.5.5, zlib 1.4, nv-codec-headers 13.1.15.0, AMF 1.5.3, libvpl 2.17.0
-    - [ ] `scripts/fetch-sources.sh` mengunduh & memverifikasi; checksum salah → exit ≠ 0
-    - [ ] `test/caption.ass` + satu font uji OFL; `test/make-fixtures.sh` membuat `sample.h264` dari `testsrc` dengan ffmpeg distro (alat uji saja)
-    - [ ] Workflow `build.yml` (job `sources` di `ubuntu-22.04`) hijau; `sources.tar.xz` jadi artefak
+    - [x] (Konfirmasi dulu) `gh repo create rizkirchm97/clipforge-ffmpeg --public`, folder lokal `C:\JAWA\hustle\clipforge-ffmpeg`
+    - [x] `README.md` (Inggris: tujuan, lisensi, cara build ulang, penawaran source LGPL), `LICENSE` BSD-2-Clause "ClipForge contributors"
+    - [x] `versions.env`: versi + URL resmi + SHA256 untuk FFmpeg 9.0.3, libass 0.17.5, FreeType 2.15.0, HarfBuzz 15.2.0, FriBidi 1.0.18, Fontconfig 2.18.4, dav1d 1.5.5, zlib 1.4, nv-codec-headers 13.1.15.0, AMF 1.5.3, libvpl 2.17.0
+    - [x] `scripts/fetch-sources.sh` mengunduh & memverifikasi; checksum salah → exit ≠ 0
+    - [x] `test/caption.ass` + satu font uji OFL; `test/make-fixtures.sh` membuat `sample.h264` dari `testsrc` dengan ffmpeg distro (alat uji saja)
+    - [x] Workflow `build.yml` (job `sources` di `ubuntu-22.04`) hijau; `sources.tar.xz` jadi artefak
   - Verify: run workflow hijau; ubah satu SHA256 secara lokal → `fetch-sources.sh` gagal
   - Files: repo publik `README.md`, `LICENSE`, `versions.env`, `scripts/fetch-sources.sh`, `test/*`, `.github/workflows/build.yml`
   - Dependencies: —
+  - Catatan: repo publik SHA-256; 12 source (+ Expat, disetujui) terverifikasi di CI run 48696252554; `sources.tar.xz` 54,5 MB; `sample.h264` 1,7 MB.
 
 ### Checkpoint A — Repo & source siap
 - [x] CI Linux aplikasi hijau; macOS manual sekali hijau
-- [ ] Repo publik memverifikasi semua source
+- [x] Repo publik memverifikasi semua source
 
 ## Fase 2 — Satu target lengkap
 

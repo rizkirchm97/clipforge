@@ -39,6 +39,7 @@ Pengguna akhir tidak melihat modul ini langsung; keberhasilannya terlihat saat `
 | HarfBuzz | 15.2.0 | MIT | shaping teks |
 | FriBidi | 1.0.18 | LGPL-2.1-or-later | teks dua arah |
 | Fontconfig | 2.18.4 | MIT-style (HPND) | pencarian font, **Linux saja** (Windows: DirectWrite, macOS: CoreText) |
+| Expat | 2.11.0 | MIT | parser XML yang dibutuhkan Fontconfig, **Linux saja** (disetujui 2026-12-11) |
 | dav1d | 1.5.5 | BSD-2-Clause | decode AV1 |
 | zlib | 1.4 | Zlib | header MOV terkompresi, PNG |
 | nv-codec-headers | 13.1.15.0 | MIT | NVENC/NVDEC (driver dimuat dinamis oleh ffmpeg) |
