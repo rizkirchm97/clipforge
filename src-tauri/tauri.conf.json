@@ -6,8 +6,8 @@
 	"build": {
 		"frontendDist": "../build",
 		"devUrl": "http://localhost:5173",
-		"beforeDevCommand": "bun run dev",
-		"beforeBuildCommand": "bun run build"
+		"beforeDevCommand": "bun run ffmpeg:fetch && bun run dev",
+		"beforeBuildCommand": "bun run ffmpeg:fetch && bun run build"
 	},
 	"app": {
 		"windows": [
@@ -57,6 +57,7 @@
 	"bundle": {
 		"active": true,
 		"targets": "all",
+		"externalBin": ["binaries/ffmpeg", "binaries/ffprobe"],
 		"icon": [
 			"icons/32x32.png",
 			"icons/128x128.png",

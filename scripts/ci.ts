@@ -6,6 +6,8 @@ import { spawnSync } from 'node:child_process';
 const light = process.env.CI_PROFILE === 'light';
 
 const steps: [name: string, cmd: string][] = [
+	// tauri-build (cargo build/clippy/test) needs the FFmpeg sidecars of this OS in src-tauri/binaries/.
+	['ffmpeg sidecars', 'bun run ffmpeg:fetch'],
 	['rustfmt', 'cargo fmt --all --check'],
 	['clippy', 'cargo clippy --workspace --all-targets -- -D warnings'],
 	['cargo test', 'cargo test --workspace'],

@@ -64,6 +64,11 @@ jobs:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bun install --frozen-lockfile
+      # FFmpeg sidecars (ffmpeg:fetch in the CI gate still checks every SHA256).
+      - uses: actions/cache@v4
+        with:
+          path: src-tauri/binaries/ff*-*
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/binaries/ffmpeg.lock.json') }}
       - if: env.CI_PROFILE == 'full'
         run: bunx playwright install --with-deps chromium
 

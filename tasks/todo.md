@@ -90,12 +90,12 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
   - Verify: `bun run test`; `bun run ffmpeg:fetch` di Windows sukses; checksum diubah → gagal
   - Dependencies: Task 6
 
-- [ ] **Task 8: Sidecar `externalBin` + CI aplikasi** · S
+- [x] **Task 8: Sidecar `externalBin` + CI aplikasi** · S
   - Acceptance:
-    - [ ] `tauri.conf.json` `bundle.externalBin: ["binaries/ffmpeg", "binaries/ffprobe"]`; capability tidak diubah (frontend tidak bisa menjalankan sidecar)
-    - [ ] `scripts/ci.ts` dan `ci.yml` menjalankan `ffmpeg:fetch` sebelum build
-    - [ ] Test Rust (integration) menemukan `ffmpeg` di samping executable dan menjalankan `-version` (dilewati bila biner tidak ada, dengan pesan)
-    - [ ] `docs/smoke/ffmpeg-build.md`: cek per OS
+    - [x] `tauri.conf.json` `bundle.externalBin: ["binaries/ffmpeg", "binaries/ffprobe"]`; capability tidak diubah (frontend tidak bisa menjalankan sidecar)
+    - [x] `scripts/ci.ts` dan `ci.yml` menjalankan `ffmpeg:fetch` sebelum build
+    - [x] Test Rust (integration) menemukan `ffmpeg` di samping executable dan menjalankan `-version` (dilewati bila biner tidak ada, dengan pesan)
+    - [x] `docs/smoke/ffmpeg-build.md`: cek per OS
   - Verify: `bun run ci:local` hijau; `target/release/ffmpeg.exe -version` jalan; CI Linux aplikasi hijau
   - Dependencies: Task 1, 7
 
