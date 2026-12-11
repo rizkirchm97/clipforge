@@ -189,8 +189,9 @@ App menyematkan public key `active` dan `next`. Verifikasi: tanda tangan valid u
 | `POST /v1/devices/activate` | Aktivasi `install_id` → sertifikat; `409 device_limit` berisi daftar perangkat |
 | `POST /v1/devices/{id}/release` · `GET /v1/devices` | Kelola perangkat |
 | `POST /v1/certificates/refresh` | Sertifikat baru untuk perangkat aktif |
-| `POST /v1/webhooks/{xendit,midtrans}` | Pembayaran (verifikasi signature provider, idempoten) |
+| `POST /v1/webhooks/xendit` | Pembayaran (token callback + konfirmasi ulang ke Xendit, idempoten; Midtrans pasca-rilis) |
 | `POST /v1/crash` | Crash report anonim (rate-limited) |
+| `POST /v1/auth/google/exchange` · `POST /v1/orders` · `GET /v1/keys` · `/v1/admin/*` | Login code Google + PKCE, checkout Xendit, public key, admin (TOTP + audit) |
 
 ## 6. Alur Utama
 
