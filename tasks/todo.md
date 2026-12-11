@@ -59,12 +59,13 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
   - Dependencies: Task 3
   - Catatan: CI run 48707667228 hijau — build di ubuntu-24.04 (mingw GCC 13), verify di windows-latest termasuk encode `h264_mf`: 66 MiB. Lokal (Intel UHD): `h264_mf` dan `h264_qsv` encode nyata berhasil; NVENC/AMF belum dicoba (tidak ada GPU NVIDIA/AMD).
 
-- [ ] **Task 5: macOS arm64 + x86_64** · M
+- [x] **Task 5: macOS arm64 + x86_64** · M
   - Acceptance:
-    - [ ] `build.sh macos-arm64` dan `macos-x64` (`MACOSX_DEPLOYMENT_TARGET=12.0`), + `videotoolbox`, `audiotoolbox`, `coreimage`; libass memakai CoreText
-    - [ ] `verify.sh`: `otool -L` hanya framework sistem & `libSystem`; `h264_videotoolbox` ada dan encode `testsrc` berhasil; uji fungsional (4)(5) lolos untuk kedua arsitektur (x86_64 lewat Rosetta bila dibangun di arm64)
+    - [x] `build.sh macos-arm64` dan `macos-x64` (`MACOSX_DEPLOYMENT_TARGET=12.0`), + `videotoolbox`, `audiotoolbox`, `coreimage`; libass memakai CoreText
+    - [x] `verify.sh`: `otool -L` hanya framework sistem & `libSystem`; `h264_videotoolbox` ada dan encode `testsrc` berhasil; uji fungsional (4)(5) lolos untuk kedua arsitektur (x86_64 lewat Rosetta bila dibangun di arm64)
   - Verify: job macOS hijau untuk kedua arsitektur
   - Dependencies: Task 3
+  - Catatan: CI run 48716273191 hijau — arm64 45 MiB, x86_64 55 MiB (diverifikasi lewat Rosetta 2, termasuk encode `h264_videotoolbox`); header Mach-O dicek: arm64 dan x86_64. minos 12.0 dicek di kedua biner.
 
 - [ ] **Task 6: Release yang dapat diaudit** · S
   - Acceptance:
