@@ -7,7 +7,10 @@ const heading = () => $('h1');
 describe('ClipForge (real app)', () => {
 	it('opens on the login route of the bundled frontend', async () => {
 		await expect(heading()).toBeDisplayed();
-		expect(await browser.getUrl()).toMatch(/^http:\/\/tauri\.localhost\/login$/);
+		// Windows serves the bundle from http://tauri.localhost, Linux from tauri://localhost.
+		expect(await browser.getUrl()).toMatch(
+			/^(http:\/\/tauri\.localhost|tauri:\/\/localhost)\/login$/
+		);
 	});
 
 	it('blocks connections that the CSP does not allow', async () => {

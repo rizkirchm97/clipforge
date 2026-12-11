@@ -15,8 +15,9 @@ node_modules/
 .env.*
 !.env.example
 
-# Sidecar binaries are produced by ffmpeg-build CI, never committed
-/src-tauri/binaries/
+# Sidecar binaries are produced by ffmpeg-build CI, never committed (only their lock is)
+/src-tauri/binaries/*
+!/src-tauri/binaries/ffmpeg.lock.json
 
 # OS / editor
 .DS_Store

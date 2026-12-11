@@ -1,12 +1,19 @@
 name: CI
 
+# Private repo on GitHub Free: Windows minutes count 2x and macOS 10x, so CI is tiered by event.
+#   push to a feature branch  -> Linux
+#   pull_request to main      -> Windows (Linux already ran for the same commit on push)
+#   push to main / manual run -> Linux + Windows + macOS (macOS uses CI_PROFILE=light)
 on:
-  pull_request:
   push:
+    paths-ignore: ['**/*.md', 'docs/**']
+  pull_request:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -18,32 +25,55 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-22.04]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest"]' || ((github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main') && '["ubuntu-22.04","windows-latest","macos-latest"]' || '["ubuntu-22.04"]')) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env:
+      CI_PROFILE: ${{ startsWith(matrix.os, 'macos') && 'light' || 'full' }}
+      # WebView2 on the hosted Windows runner never opens its DevTools port; run E2E locally there.
+      CI_SKIP_E2E: ${{ startsWith(matrix.os, 'windows') && '1' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      # Outside the workspace (Prettier/git must not see it); upload-artifact rejects '..' paths.
+      - name: E2E app data dir
+        shell: bash
+        run: echo "CLIPFORGE_DATA_DIR=$RUNNER_TEMP/e2e-data" >> "$GITHUB_ENV"
 
-      - name: Linux system packages (WebKitGTK, WebDriver, virtual display)
+      - name: Linux system packages (WebKitGTK, WebDriver, virtual display, libva for the FFmpeg sidecar)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev \
-            patchelf webkit2gtk-driver xvfb
+            patchelf webkit2gtk-driver xvfb libva2 libva-drm2
 
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
 
-      - name: Rust tools (cargo-deny, tauri-driver)
+      - name: cargo-deny
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-deny,tauri-driver@2.2.0
+          tool: cargo-deny
+      # Built from crates.io source: install-action has no tauri-driver and falls back to a
+      # third-party prebuilt binary (QuickInstall).
+      - name: tauri-driver
+        if: env.CI_PROFILE == 'full' && env.CI_SKIP_E2E == ''
+        run: cargo install --locked tauri-driver@2.2.0
 
       - uses: oven-sh/setup-bun@v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
+      # FFmpeg sidecars (ffmpeg:fetch in the CI gate still checks every SHA256).
+      - uses: actions/cache@v4
+        with:
+          path: src-tauri/binaries/ff*-*
+          key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src-tauri/binaries/ffmpeg.lock.json') }}
+      - if: env.CI_PROFILE == 'full'
+        run: bunx playwright install --with-deps chromium
 
       - name: CI gate
         if: runner.os != 'Linux'
@@ -52,11 +82,19 @@ jobs:
         if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum bun run ci:local
 
-      # Screenshot baselines exist for Windows only so far; commit the ones generated here.
-      - name: Upload new screenshot baselines
-        if: always() && runner.os != 'Windows'
+      - name: Upload E2E app data (logs, crash reports)
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-baselines-${{ matrix.os }}
+          name: e2e-data-${{ matrix.os }}
+          path: ${{ env.CLIPFORGE_DATA_DIR }}
+          if-no-files-found: ignore
+
+      # Screenshot baselines exist for Windows only so far; commit the ones generated here.
+      - name: Upload new screenshot baselines
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-baselines-linux
           path: tests/ui/app.spec.ts-snapshots/
           if-no-files-found: ignore

@@ -78,5 +78,8 @@ export const config: WebdriverIO.Config = {
 		if (isWindows) spawnSync('taskkill', ['/pid', String(tauriDriver.pid), '/T', '/F']);
 		else tauriDriver.kill();
 	},
-	onComplete: () => rmSync(dataDir, { recursive: true, force: true })
+	// CI uploads the data dir (logs, crash reports) when E2E fails, so keep it there.
+	onComplete: () => {
+		if (!process.env.CI) rmSync(dataDir, { recursive: true, force: true });
+	}
 };

@@ -1,0 +1,14 @@
+{
+	"repo": "rizkirchm97/clipforge-ffmpeg",
+	"tag": "ffmpeg-9.0.3-cf1",
+	"assets": {
+		"ffmpeg-aarch64-apple-darwin": "814d3e4ca54ba5cd1267e615605d436800e0d004874aa81589a9f175f31c9dc2",
+		"ffmpeg-x86_64-apple-darwin": "71b2d4096ea11e7fadc547644ffc7633e5cc7316e2d7e0f4110cd335fa85c3f8",
+		"ffmpeg-x86_64-pc-windows-msvc.exe": "df86fa486be3de52e535014c4cf6755d7b2b31c99cba29a4cc5caf9ab7046e54",
+		"ffmpeg-x86_64-unknown-linux-gnu": "09a9e96a834afc790e1a98abb3097a12ea26a93f93931849236059926741c797",
+		"ffprobe-aarch64-apple-darwin": "a6652d5b1a5b316d80525d607688fc31f0c876ef3cb27af6c3a9f79d7fc1188f",
+		"ffprobe-x86_64-apple-darwin": "ef5e854b363681d71a87c2d609a79554ad07f1efd49287ba7964326357177a2c",
+		"ffprobe-x86_64-pc-windows-msvc.exe": "481b575cbfd1e5cdb9bb61386176f966b95d088e236883f7f163e941c37a0599",
+		"ffprobe-x86_64-unknown-linux-gnu": "f4a0c0433d5c3c026110867a77cf97e1d6b0f04d94f3661b9ca4f331ffa4c48e"
+	}
+}
