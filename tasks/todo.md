@@ -67,34 +67,34 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
   - Dependencies: Task 3
   - Catatan: CI run 48716273191 hijau — arm64 45 MiB, x86_64 55 MiB (diverifikasi lewat Rosetta 2, termasuk encode `h264_videotoolbox`); header Mach-O dicek: arm64 dan x86_64. minos 12.0 dicek di kedua biner.
 
-- [ ] **Task 6: Release yang dapat diaudit** · S
+- [x] **Task 6: Release yang dapat diaudit** · S
   - Acceptance:
     - [x] Job `release` (tag `ffmpeg-*` / `workflow_dispatch`) mengumpulkan 8 biner, `buildconf-*.txt`, `sources.tar.xz`, `THIRD_PARTY.json` (nama, versi, lisensi, URL, teks lisensi), `SHA256SUMS`, laporan ukuran
     - [x] Tanda tangan GPG diverifikasi untuk FFmpeg, libass, FreeType, zlib, Expat (kunci publik pembuat di repo; dicek di CI)
-    - [ ] Release `ffmpeg-9.0.3-cf1` terbit
+    - [x] Release `ffmpeg-9.0.3-cf1` terbit
   - Verify: unduh Release, `sha256sum -c SHA256SUMS` lolos; ukuran ≤ 80 MB per target (atau ditanyakan)
   - Dependencies: Task 4, 5
 
 ### Checkpoint C — Release
-- [ ] Review Release & ukuran
+- [x] Review Release & ukuran
 
 ## Fase 4 — Integrasi aplikasi
 
-- [ ] **Task 7: `bun run ffmpeg:fetch` + lock checksum** · S
+- [x] **Task 7: `bun run ffmpeg:fetch` + lock checksum** · S
   - Acceptance:
-    - [ ] `src-tauri/binaries/ffmpeg.lock.json` berisi tag Release + SHA256 tiap aset (diambil dari `SHA256SUMS`)
-    - [ ] `scripts/ffmpeg-fetch.ts`: unduh untuk triple OS ini atau `--all`; verifikasi SHA256; file lama tidak ditimpa bila gagal; tidak mengunduh ulang bila sudah cocok; izin eksekusi di macOS/Linux
-    - [ ] vitest: checksum cocok/salah, file sudah ada, pemetaan triple tiap OS
-    - [ ] `src-tauri/binaries/` di-`.gitignore` kecuali `ffmpeg.lock.json`
+    - [x] `src-tauri/binaries/ffmpeg.lock.json` berisi tag Release + SHA256 tiap aset (diambil dari `SHA256SUMS`)
+    - [x] `scripts/ffmpeg-fetch.ts`: unduh untuk triple OS ini atau `--all`; verifikasi SHA256; file lama tidak ditimpa bila gagal; tidak mengunduh ulang bila sudah cocok; izin eksekusi di macOS/Linux
+    - [x] vitest: checksum cocok/salah, file sudah ada, pemetaan triple tiap OS
+    - [x] `src-tauri/binaries/` di-`.gitignore` kecuali `ffmpeg.lock.json`
   - Verify: `bun run test`; `bun run ffmpeg:fetch` di Windows sukses; checksum diubah → gagal
   - Dependencies: Task 6
 
-- [ ] **Task 8: Sidecar `externalBin` + CI aplikasi** · S
+- [x] **Task 8: Sidecar `externalBin` + CI aplikasi** · S
   - Acceptance:
-    - [ ] `tauri.conf.json` `bundle.externalBin: ["binaries/ffmpeg", "binaries/ffprobe"]`; capability tidak diubah (frontend tidak bisa menjalankan sidecar)
-    - [ ] `scripts/ci.ts` dan `ci.yml` menjalankan `ffmpeg:fetch` sebelum build
-    - [ ] Test Rust (integration) menemukan `ffmpeg` di samping executable dan menjalankan `-version` (dilewati bila biner tidak ada, dengan pesan)
-    - [ ] `docs/smoke/ffmpeg-build.md`: cek per OS
+    - [x] `tauri.conf.json` `bundle.externalBin: ["binaries/ffmpeg", "binaries/ffprobe"]`; capability tidak diubah (frontend tidak bisa menjalankan sidecar)
+    - [x] `scripts/ci.ts` dan `ci.yml` menjalankan `ffmpeg:fetch` sebelum build
+    - [x] Test Rust (integration) menemukan `ffmpeg` di samping executable dan menjalankan `-version` (dilewati bila biner tidak ada, dengan pesan)
+    - [x] `docs/smoke/ffmpeg-build.md`: cek per OS
   - Verify: `bun run ci:local` hijau; `target/release/ffmpeg.exe -version` jalan; CI Linux aplikasi hijau
   - Dependencies: Task 1, 7
 
