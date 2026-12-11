@@ -68,7 +68,7 @@ Infrastruktur: `postgres:18-bookworm`, Caddy 2.11 (TLS otomatis), rclone + age u
 ## Commands
 
 ```sh
-docker compose -f deploy/compose.dev.yml up -d db   # Postgres lokal untuk dev & test
+scripts/dev-db.sh                                   # Postgres 18 lokal (podman/docker run, port 5433)
 cargo run -- migrate                                # jalankan migrasi
 cargo run -- serve                                  # API di :8080 (baca .env)
 cargo run -- keygen                                 # buat kunci Ed25519 baru: seed (untuk .env) + public key
@@ -96,7 +96,8 @@ clipforge-server/
   contract/
     cert-vectors.json        # vektor uji sertifikat (seed uji, payload, token) — disalin ke desktop `licensing`
   deploy/
-    Dockerfile  compose.yml  compose.dev.yml  Caddyfile  backup.sh  .env.example
+    Dockerfile  compose.yml  Caddyfile  backup.sh  .env.example
+  scripts/dev-db.sh
   .github/workflows/ci.yml  deploy.yml
 ```
 
