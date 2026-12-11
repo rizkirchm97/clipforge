@@ -51,12 +51,13 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
 
 ## Fase 3 — Semua target + rilis
 
-- [ ] **Task 4: Windows x64 — cross-compile mingw + verify di Windows** · M
+- [x] **Task 4: Windows x64 — cross-compile mingw + verify di Windows** · M
   - Acceptance:
-    - [ ] `build.sh windows-x64` di Ubuntu dengan `mingw-w64` (posix threads), semua dependensi statis, + `amf`, `mediafoundation`, `d3d11va`, `dxva2`
-    - [ ] Job `verify-windows` di `windows-latest` menjalankan `verify.sh` (Git Bash) atas artefak: dependensi hanya DLL sistem Windows; encoder `h264_nvenc`, `h264_amf`, `h264_qsv`, `h264_mf` ada; uji fungsional (4) dan (5) lolos
+    - [x] `build.sh windows-x64` di Ubuntu dengan `mingw-w64` (posix threads), semua dependensi statis, + `amf`, `mediafoundation`, `d3d11va`, `dxva2`
+    - [x] Job `verify-windows` di `windows-latest` menjalankan `verify.sh` (Git Bash) atas artefak: dependensi hanya DLL sistem Windows; encoder `h264_nvenc`, `h264_amf`, `h264_qsv`, `h264_mf` ada; uji fungsional (4) dan (5) lolos
   - Verify: kedua job hijau
   - Dependencies: Task 3
+  - Catatan: CI run 48707667228 hijau — build di ubuntu-24.04 (mingw GCC 13), verify di windows-latest termasuk encode `h264_mf`: 66 MiB. Lokal (Intel UHD): `h264_mf` dan `h264_qsv` encode nyata berhasil; NVENC/AMF belum dicoba (tidak ada GPU NVIDIA/AMD).
 
 - [ ] **Task 5: macOS arm64 + x86_64** · M
   - Acceptance:
