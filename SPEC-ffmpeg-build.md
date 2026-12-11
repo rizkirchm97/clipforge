@@ -176,6 +176,6 @@ src-tauri/capabilities/default.json   # TIDAK diubah: frontend tidak boleh menja
 4. **Font caption** diputuskan di modul `captions`; modul ini memakai satu font uji OFL.
 5. **Repo aplikasi `rizkirchm97/clipforge` (private) dibuat sebagai task pertama plan ini**, beserta proteksi `main` dan CI bertingkat hemat kuota (SPEC.md); create/push tetap dikonfirmasi tepat sebelum dijalankan.
 6. **Repo publik `clipforge-ffmpeg` berbahasa Inggris** (README, komentar skrip, pesan commit); `LICENSE` BSD-2-Clause atas nama **"ClipForge contributors"**.
-11. **Komponen FFmpeg (2026-12-11):** semua decoder/demuxer/filter bawaan tetap ada; dimatikan: device input/output (`--disable-devices`), dokumentasi, `ffplay`. Tanpa whitelist `--disable-everything`.
-12. **Tanda tangan GPG (2026-12-11):** di Task 6, source yang menyediakan tanda tangan (FFmpeg, libass, FreeType, zlib, Expat) diverifikasi dengan kunci publik pembuat yang disimpan di repo publik; dicek di CI sebelum rilis.
-13. **Iterasi lokal (2026-12-11):** resep Linux diuji dulu di WSL Ubuntu 26.04 milik pemilik; sumber kebenaran tetap runner `ubuntu-22.04`.
+7. **Komponen FFmpeg (2026-12-11):** semua decoder/demuxer/filter bawaan tetap ada; dimatikan: device input/output (`--disable-devices`), dokumentasi, `ffplay`. Tanpa whitelist `--disable-everything`.
+8. **Tanda tangan GPG (2026-12-11):** di Task 6, source yang menyediakan tanda tangan (FFmpeg, libass, FreeType, zlib, Expat) diverifikasi dengan kunci publik pembuat yang disimpan di repo publik; dicek di CI sebelum rilis.
+9. **Iterasi lokal (2026-12-11):** resep Linux diuji dulu di WSL Ubuntu 26.04 milik pemilik; sumber kebenaran tetap runner `ubuntu-22.04`.
