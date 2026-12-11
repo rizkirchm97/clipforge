@@ -25,7 +25,11 @@ fn ffmpeg_and_ffprobe_sidecars_run_and_are_lgpl() {
             .arg("-version")
             .output()
             .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-        assert!(out.status.success(), "{name} -version failed");
+        assert!(
+            out.status.success(),
+            "{name} -version failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
         let text = String::from_utf8_lossy(&out.stdout);
         assert!(text.starts_with(&format!("{name} version ")), "{text}");
         for flag in ["--enable-gpl", "--enable-nonfree", "--enable-version3"] {
