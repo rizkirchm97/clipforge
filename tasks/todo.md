@@ -35,15 +35,16 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
 
 ## Fase 2 — Satu target lengkap
 
-- [ ] **Task 3: Linux x64 — dependensi + ffmpeg + `verify.sh`** · L (dipecah per dependensi di commit)
+- [x] **Task 3: Linux x64 — dependensi + ffmpeg + `verify.sh`** · L (dipecah per dependensi di commit)
   - Acceptance:
-    - [ ] `deps/*.sh` membangun statis: zlib, FreeType (FTL), FriBidi, HarfBuzz, Fontconfig, libass, dav1d, nv-codec-headers, libvpl
-    - [ ] `build.sh linux-x64` mengonfigurasi FFmpeg sesuai spec (`--disable-autodetect --disable-network` …, tanpa OpenH264) dan menghasilkan `ffmpeg-x86_64-unknown-linux-gnu`, `ffprobe-…`, `buildconf-….txt`
-    - [ ] `verify.sh`: (1) lisensi LGPL 2.1+ dan tanpa `--enable-gpl/version3/nonfree`; (2) `readelf -d` hanya `libc/libm/libpthread/libdl/libva*/libdrm`; (3) encoder `aac`, `h264_nvenc`, `h264_vaapi`, `h264_qsv` ada, `libopenh264/libx264/libx265` tidak ada; filter `subtitles`, decoder `libdav1d/h264/hevc/aac` ada; (4) `rawvideo yuv420p` 1080×1920 + burn-in ASS → ukuran byte per frame tepat; (5) mux `sample.h264` + audio `sine` → MP4, `ffprobe` melihat H.264 + AAC
-    - [ ] Uji negatif: `verify.sh` gagal pada biner yang dikonfigurasi dengan `--enable-gpl` (dijalankan sekali, hasil dicatat)
+    - [x] `deps/*.sh` membangun statis: zlib, FreeType (FTL), FriBidi, HarfBuzz, Fontconfig, libass, dav1d, nv-codec-headers, libvpl
+    - [x] `build.sh linux-x64` mengonfigurasi FFmpeg sesuai spec (`--disable-autodetect --disable-network` …, tanpa OpenH264) dan menghasilkan `ffmpeg-x86_64-unknown-linux-gnu`, `ffprobe-…`, `buildconf-….txt`
+    - [x] `verify.sh`: (1) lisensi LGPL 2.1+ dan tanpa `--enable-gpl/version3/nonfree`; (2) `readelf -d` hanya `libc/libm/libpthread/libdl/libva*/libdrm`; (3) encoder `aac`, `h264_nvenc`, `h264_vaapi`, `h264_qsv` ada, `libopenh264/libx264/libx265` tidak ada; filter `subtitles`, decoder `libdav1d/h264/hevc/aac` ada; (4) `rawvideo yuv420p` 1080×1920 + burn-in ASS → ukuran byte per frame tepat; (5) mux `sample.h264` + audio `sine` → MP4, `ffprobe` melihat H.264 + AAC
+    - [x] Uji negatif: `verify.sh` gagal pada biner yang dikonfigurasi dengan `--enable-gpl` (dijalankan sekali, hasil dicatat)
   - Verify: job `linux-x64` hijau di `ubuntu-22.04`; ukuran dicatat
   - Files: repo publik `build.sh`, `deps/*.sh`, `verify.sh`, `build.yml`
   - Dependencies: Task 2
+  - Catatan: CI run 48702799847 hijau (ubuntu-22.04): ffmpeg+ffprobe 59 MiB; lokal WSL 72 MiB. Uji negatif `--enable-gpl` ditolak (lokal). Lihat keputusan #10 di spec.
 
 ### Checkpoint B — Linux x64 lengkap
 - [ ] Review artefak, `buildconf`, ukuran
