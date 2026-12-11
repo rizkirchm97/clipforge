@@ -57,3 +57,6 @@ Module id dikunci — jangan diganti nama. Setiap modul punya `SPEC-<module-id>.
   - Email transaksional: Resend, di balik trait `Mailer`.
   - Web app (beli, login, halaman akun): repo terpisah `clipforge-web` (SvelteKit); API dan web di subdomain satu domain (cookie `SameSite=Lax`, CORS hanya untuk origin web).
   - Domain: diputuskan nanti; spec memakai placeholder lewat konfigurasi. Wajib ada sebelum OAuth Google & email diuji di staging.
+  - Pelepasan perangkat: maks. 3 per lisensi per 30 hari (bergulir); lewat batas → error jelas + kontak support; admin bisa me-reset.
+  - Backup: `pg_dump` harian, dienkripsi age, ke object storage S3-compatible (R2/B2), retensi 30 hari, uji restore otomatis bulanan.
+  - Admin (refund, lisensi manual, reset batas pelepasan, cabut saat chargeback): halaman admin di `clipforge-web`, wajib peran admin + 2FA (TOTP); setiap aksi admin tercatat di tabel audit.
