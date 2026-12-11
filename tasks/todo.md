@@ -83,6 +83,7 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
 - [ ] **Task 7: `bun run ffmpeg:fetch` + lock checksum** · S
   - Acceptance:
     - [ ] `src-tauri/binaries/ffmpeg.lock.json` berisi tag Release + SHA256 tiap aset (diambil dari `SHA256SUMS`)
+    - [ ] `scripts/ffmpeg-lock.ts` (`bun run ffmpeg:lock <tag>`): ambil `SHA256SUMS`, `gh attestation verify` tiap biner, tulis lock
     - [ ] `scripts/ffmpeg-fetch.ts`: unduh untuk triple OS ini atau `--all`; verifikasi SHA256; file lama tidak ditimpa bila gagal; tidak mengunduh ulang bila sudah cocok; izin eksekusi di macOS/Linux
     - [ ] vitest: checksum cocok/salah, file sudah ada, pemetaan triple tiap OS
     - [ ] `src-tauri/binaries/` di-`.gitignore` kecuali `ffmpeg.lock.json`
