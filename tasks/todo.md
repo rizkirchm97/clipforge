@@ -69,8 +69,8 @@ Plan: [plan.md](plan.md) · Spec: [SPEC-ffmpeg-build.md](../SPEC-ffmpeg-build.md
 
 - [ ] **Task 6: Release yang dapat diaudit** · S
   - Acceptance:
-    - [ ] Job `release` (tag `ffmpeg-*` / `workflow_dispatch`) mengumpulkan 8 biner, `buildconf-*.txt`, `sources.tar.xz`, `THIRD_PARTY.json` (nama, versi, lisensi, URL, teks lisensi), `SHA256SUMS`, laporan ukuran
-    - [ ] Tanda tangan GPG diverifikasi untuk FFmpeg, libass, FreeType, zlib, Expat (kunci publik pembuat di repo; dicek di CI)
+    - [x] Job `release` (tag `ffmpeg-*` / `workflow_dispatch`) mengumpulkan 8 biner, `buildconf-*.txt`, `sources.tar.xz`, `THIRD_PARTY.json` (nama, versi, lisensi, URL, teks lisensi), `SHA256SUMS`, laporan ukuran
+    - [x] Tanda tangan GPG diverifikasi untuk FFmpeg, libass, FreeType, zlib, Expat (kunci publik pembuat di repo; dicek di CI)
     - [ ] Release `ffmpeg-9.0.3-cf1` terbit
   - Verify: unduh Release, `sha256sum -c SHA256SUMS` lolos; ukuran ≤ 80 MB per target (atau ditanyakan)
   - Dependencies: Task 4, 5
